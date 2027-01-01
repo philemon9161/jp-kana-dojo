@@ -1,0 +1,11 @@
+{
+  "name": "五十音道場",
+  "short_name": "五十音",
+  "description": "日式和紙教材風格五十音互動道場：漢字字源、聯想口訣、筆順動畫、手寫描紅、分行微課程與趣味挑戰。",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "theme_color": "#1F4E79",
+  "background_color": "#F7F4EC",
+  "lang": "zh-Hant-TW"
+}
