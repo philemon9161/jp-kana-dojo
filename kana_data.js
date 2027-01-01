@@ -9,16 +9,16 @@
   "use strict";
 
   var ROWS = [
-    { id: "a", label: "あ行", sub: "母音五兄弟", badge: "あ", color: "indigo", tip: "日文最核心的 5 個母音，嘴型比中文更緊湊短促，不拖尾音。" },
-    { id: "ka", label: "か行", sub: "k + 母音", badge: "か", color: "indigo", tip: "子音 k 放在字首略帶氣音，放在字中則較輕柔（接近不送氣的ㄍ）。" },
-    { id: "sa", label: "さ行", sub: "s + 母音", badge: "さ", color: "indigo", tip: "注意「し (shi)」發音接近「西」，不是「思」。" },
-    { id: "ta", label: "た行", sub: "t + 母音", badge: "た", color: "indigo", tip: "注意兩個特別音：「ち (chi)」念「七」、「つ (tsu)」念輕促的「次」。" },
-    { id: "na", label: "な行", sub: "n + 母音", badge: "な", color: "indigo", tip: "鼻音 n 搭配五個母音，發音自然平穩，很像台語或國語的ㄋ音。" },
-    { id: "ha", label: "は行", sub: "h + 母音", badge: "は", color: "indigo", tip: "注意「ふ (fu)」不是上下唇咬齒的 f，而是雙唇微開輕吹氣的音。" },
-    { id: "ma", label: "ま行", sub: "m + 母音", badge: "ま", color: "indigo", tip: "雙唇閉合發 m 音，非常穩定好記，很多美食單字都在這行。" },
-    { id: "ya", label: "や行", sub: "y + a/u/o", badge: "や", color: "indigo", tip: "現代日文只有 3 個字（や、ゆ、よ），也是組成「拗音」的重要主角。" },
-    { id: "ra", label: "ら行", sub: "r + 母音", badge: "ら", color: "indigo", tip: "日文的 r 不是英文捲舌音，而是舌尖輕彈上顎一下，介於 l 與 r 之間。" },
-    { id: "wa", label: "わ行", sub: "わ・を・ん", badge: "わ", color: "indigo", tip: "「を」幾乎只當助詞用（發音同 お）；「ん」是鼻音撥音，絕不出現在字首。" }
+    { id: "a", label: "あ行", kataLabel: "ア行", sub: "母音五兄弟", badge: "あ", kataBadge: "ア", color: "indigo", tip: "日文最核心的 5 個母音，嘴型比中文更緊湊短促，不拖尾音。" },
+    { id: "ka", label: "か行", kataLabel: "カ行", sub: "k + 母音", badge: "か", kataBadge: "カ", color: "indigo", tip: "子音 k 放在字首略帶氣音，放在字中則較輕柔（接近不送氣的ㄍ）。" },
+    { id: "sa", label: "さ行", kataLabel: "サ行", sub: "s + 母音", badge: "さ", kataBadge: "サ", color: "indigo", tip: "注意「し (shi)」發音接近「西」，不是「思」。" },
+    { id: "ta", label: "た行", kataLabel: "タ行", sub: "t + 母音", badge: "た", kataBadge: "タ", color: "indigo", tip: "注意兩個特別音：「ち (chi)」念「七」、「つ (tsu)」念輕促的「次」。" },
+    { id: "na", label: "な行", kataLabel: "ナ行", sub: "n + 母音", badge: "な", kataBadge: "ナ", color: "indigo", tip: "鼻音 n 搭配五個母音，發音自然平穩，很像台語或國語的ㄋ音。" },
+    { id: "ha", label: "は行", kataLabel: "ハ行", sub: "h + 母音", badge: "は", kataBadge: "ハ", color: "indigo", tip: "注意「ふ (fu)」不是上下唇咬齒的 f，而是雙唇微開輕吹氣的音。" },
+    { id: "ma", label: "ま行", kataLabel: "マ行", sub: "m + 母音", badge: "ま", kataBadge: "マ", color: "indigo", tip: "雙唇閉合發 m 音，非常穩定好記，很多美食單字都在這行。" },
+    { id: "ya", label: "や行", kataLabel: "ヤ行", sub: "y + a/u/o", badge: "や", kataBadge: "ヤ", color: "indigo", tip: "現代日文只有 3 個字（や、ゆ、よ），也是組成「拗音」的重要主角。" },
+    { id: "ra", label: "ら行", kataLabel: "ラ行", sub: "r + 母音", badge: "ら", kataBadge: "ラ", color: "indigo", tip: "日文的 r 不是英文捲舌音，而是舌尖輕彈上顎一下，介於 l 與 r 之間。" },
+    { id: "wa", label: "わ行", kataLabel: "ワ行", sub: "わ・を・ん", badge: "わ", kataBadge: "ワ", color: "indigo", tip: "「を」幾乎只當助詞用（發音同 お）；「ん」是鼻音撥音，絕不出現在字首。" }
   ];
 
   // 46 Seion (row 0..9, col 0..4 for a,i,u,e,o; null slots handled by col index)
@@ -717,6 +717,80 @@
     ]
   };
 
+  // Katakana Loanwords by Row (5 practical loanwords per row = 50 words, with origin & usage note)
+  var KATA_ROW_WORDS = {
+    a: [
+      { jp: "アイス", origin: "ice", zh: "冰淇淋／冰飲", note: "咖啡廳點冰飲常說「アイス」", chars: ["ア", "イ", "ス"] },
+      { jp: "イヤホン", origin: "earphone", zh: "耳機", note: "入耳式耳機，電器行常見", chars: ["イ", "ヤ", "ホ", "ン"] },
+      { jp: "ウール", origin: "wool", zh: "羊毛", note: "逛街看衣服洗標必認材質", chars: ["ウ", "ー", "ル"] },
+      { jp: "エアコン", origin: "air-con", zh: "冷氣機", note: "日本飯店遙控器必看", chars: ["エ", "ア", "コ", "ン"] },
+      { jp: "オレンジ", origin: "orange", zh: "柳橙／橘色", note: "飲料菜單常見的柳橙汁口味", chars: ["オ", "レ", "ン", "ジ"] }
+    ],
+    ka: [
+      { jp: "カメラ", origin: "camera", zh: "相機", note: "拍照、電器賣場高頻詞", chars: ["カ", "メ", "ラ"] },
+      { jp: "キー", origin: "key", zh: "鑰匙／按鍵", note: "「ー」代表長音，念 kii", chars: ["キ", "ー"] },
+      { jp: "クッキー", origin: "cookie", zh: "餅乾", note: "伴手禮店常見，含促音「ッ」", chars: ["ク", "ッ", "キ", "ー"] },
+      { jp: "ケーキ", origin: "cake", zh: "蛋糕", note: "甜點店必備，念 keeki", chars: ["ケ", "ー", "キ"] },
+      { jp: "コーヒー", origin: "coffee", zh: "咖啡", note: "兩處長音「ー」，念 koohii", chars: ["コ", "ー", "ヒ", "ー"] }
+    ],
+    sa: [
+      { jp: "サイズ", origin: "size", zh: "尺寸", note: "買衣服、點飲料大小杯必用", chars: ["サ", "イ", "ズ"] },
+      { jp: "シャツ", origin: "shirt", zh: "襯衫", note: "「シャ」是拗音，念 sha", chars: ["シ", "ャ", "ツ"] },
+      { jp: "スープ", origin: "soup", zh: "湯品", note: "西式濃湯或拉麵湯頭", chars: ["ス", "ー", "プ"] },
+      { jp: "セット", origin: "set", zh: "套餐／組合", note: "日本速食與餐廳點餐超高頻", chars: ["セ", "ッ", "ト"] },
+      { jp: "ソース", origin: "sauce", zh: "醬汁", note: "豬排醬、大阪燒醬都叫ソース", chars: ["ソ", "ー", "ス"] }
+    ],
+    ta: [
+      { jp: "タクシー", origin: "taxi", zh: "計程車", note: "車站前常見「タクシー乗り場」", chars: ["タ", "ク", "シ", "ー"] },
+      { jp: "チーズ", origin: "cheese", zh: "起司", note: "念 chiizu，注意長音", chars: ["チ", "ー", "ズ"] },
+      { jp: "ツアー", origin: "tour", zh: "旅行團／導覽", note: "報名一日遊行程常見", chars: ["ツ", "ア", "ー"] },
+      { jp: "テスト", origin: "test", zh: "測驗／測試", note: "考試或機器測試都通用", chars: ["テ", "ス", "ト"] },
+      { jp: "トマト", origin: "tomato", zh: "番茄", note: "超市與沙拉吧常見字", chars: ["ト", "マ", "ト"] }
+    ],
+    na: [
+      { jp: "ナイフ", origin: "knife", zh: "餐刀／小刀", note: "西餐廳向店員要刀叉會用到", chars: ["ナ", "イ", "フ"] },
+      { jp: "ニット", origin: "knit", zh: "針織衫", note: "秋冬服飾店高頻字", chars: ["ニ", "ッ", "ト"] },
+      { jp: "ヌードル", origin: "noodle", zh: "麵條", note: "杯麵包裝常見「カップヌードル」", chars: ["ヌ", "ー", "ド", "ル"] },
+      { jp: "ネクタイ", origin: "necktie", zh: "領帶", note: "上班族西裝配件", chars: ["ネ", "ク", "タ", "イ"] },
+      { jp: "ノート", origin: "note", zh: "筆記本", note: "文具店必備，念 nooto", chars: ["ノ", "ー", "ト"] }
+    ],
+    ha: [
+      { jp: "ハム", origin: "ham", zh: "火腿", note: "早餐三明治常見配料", chars: ["ハ", "ム"] },
+      { jp: "ヒント", origin: "hint", zh: "提示", note: "解謎、測驗中的線索提示", chars: ["ヒ", "ン", "ト"] },
+      { jp: "フルーツ", origin: "fruits", zh: "水果", note: "水果三明治、甜點菜單常見", chars: ["フ", "ル", "ー", "ツ"] },
+      { jp: "ヘア", origin: "hair", zh: "頭髮／髮型", note: "藥妝店「ヘアケア」就是護髮", chars: ["ヘ", "ア"] },
+      { jp: "ホテル", origin: "hotel", zh: "飯店", note: "旅遊住宿必認招牌字", chars: ["ホ", "テ", "ル"] }
+    ],
+    ma: [
+      { jp: "マスク", origin: "mask", zh: "口罩", note: "日本藥妝店常買日用品", chars: ["マ", "ス", "ク"] },
+      { jp: "ミルク", origin: "milk", zh: "牛奶", note: "奶茶叫「ミルクティー」", chars: ["ミ", "ル", "ク"] },
+      { jp: "ムード", origin: "mood", zh: "氣氛／情調", note: "形容餐廳或約會氣氛", chars: ["ム", "ー", "ド"] },
+      { jp: "メモ", origin: "memo", zh: "備忘錄／筆記", note: "隨手記一下叫「メモする」", chars: ["メ", "モ"] },
+      { jp: "モーニング", origin: "morning", zh: "早餐套餐", note: "日本喫茶店特有的超值早餐", chars: ["モ", "ー", "ニ", "ン", "グ"] }
+    ],
+    ya: [
+      { jp: "ヤクルト", origin: "Yakult", zh: "養樂多", note: "日本超商冰櫃必喝乳酸飲", chars: ["ヤ", "ク", "ル", "ト"] },
+      { jp: "ユニフォーム", origin: "uniform", zh: "制服／球衣", note: "球隊球衣或公司制服", chars: ["ユ", "ニ", "フ", "ォ", "ー", "ム"] },
+      { jp: "ユーロ", origin: "euro", zh: "歐元", note: "匯率看板常見貨幣名稱", chars: ["ユ", "ー", "ロ"] },
+      { jp: "ヨガ", origin: "yoga", zh: "瑜珈", note: "運動教室、伸展課程常見", chars: ["ヨ", "ガ"] },
+      { jp: "ヨーグルト", origin: "yogurt", zh: "優格", note: "日本超商早餐必買人氣品", chars: ["ヨ", "ー", "グ", "ル", "ト"] }
+    ],
+    ra: [
+      { jp: "ラーメン", origin: "ramen", zh: "拉麵", note: "日本國民美食，街頭必見", chars: ["ラ", "ー", "メ", "ン"] },
+      { jp: "リスト", origin: "list", zh: "清單", note: "購物清單、待辦清單", chars: ["リ", "ス", "ト"] },
+      { jp: "ルール", origin: "rule", zh: "規則", note: "遊戲規則或公共禮儀規範", chars: ["ル", "ー", "ル"] },
+      { jp: "レモン", origin: "lemon", zh: "檸檬", note: "檸檬沙瓦、檸檬茶常見", chars: ["レ", "モ", "ン"] },
+      { jp: "ロボット", origin: "robot", zh: "機器人", note: "含促音「ッ」，念 robotto", chars: ["ロ", "ボ", "ッ", "ト"] }
+    ],
+    wa: [
+      { jp: "ワイン", origin: "wine", zh: "葡萄酒", note: "紅酒「赤ワイン」、白酒「白ワイン」", chars: ["ワ", "イ", "ン"] },
+      { jp: "ワックス", origin: "wax", zh: "髮蠟／蠟", note: "藥妝店美髮造型區常見", chars: ["ワ", "ッ", "ク", "ス"] },
+      { jp: "パン", origin: "pão (葡)", zh: "麵包", note: "源自葡萄牙語，「ン」結尾經典字", chars: ["パ", "ン"] },
+      { jp: "コンビニ", origin: "convenience store", zh: "便利商店", note: "日本旅遊最常去的縮寫外來語", chars: ["コ", "ン", "ビ", "ニ"] },
+      { jp: "サロン", origin: "salon", zh: "沙龍／美髮院", note: "美容院、美甲店常用詞", chars: ["サ", "ロ", "ン"] }
+    ]
+  };
+
   // Word Tile Puzzle Bank (Hiragana + Katakana)
   var PUZZLE_WORDS = [
     { jp: "すし", kanji: "寿司", zh: "壽司", script: "hira", chars: ["す", "し"] },
@@ -768,6 +842,7 @@
     YOUON: YOUON,
     TWIN_GROUPS: TWIN_GROUPS,
     ROW_WORDS: ROW_WORDS,
+    KATA_ROW_WORDS: KATA_ROW_WORDS,
     PUZZLE_WORDS: PUZZLE_WORDS,
     BY_ID: BY_ID,
     getRowItems: getRowItems

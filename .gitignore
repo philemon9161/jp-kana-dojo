@@ -14,3 +14,6 @@ desktop.ini
 .idea/
 *.swp
 *.swo
+
+# Local audio previews
+audio_preview/

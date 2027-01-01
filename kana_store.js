@@ -26,7 +26,8 @@
     return {
       version: 1,
       kana: {},          // { [id]: { seen, correct, wrong, streak, level } }
-      clearedRows: {},   // { [rowId]: timestamp }
+      clearedRows: {},   // { [rowId]: timestamp } (Hiragana dojo)
+      clearedKataRows: {}, // { [rowId]: timestamp } (Katakana dojo)
       stats: {
         totalAnswered: 0,
         totalCorrect: 0,
@@ -48,6 +49,7 @@
       if (parsed && typeof parsed === "object") {
         base.kana = parsed.kana || {};
         base.clearedRows = parsed.clearedRows || {};
+        base.clearedKataRows = parsed.clearedKataRows || {};
         base.stats = Object.assign(base.stats, parsed.stats || {});
       }
       return base;
@@ -107,10 +109,14 @@
     return state;
   }
 
-  function markRowCleared(rowId) {
+  function markRowCleared(rowId, script) {
     if (!rowId) return;
     var state = load();
-    state.clearedRows[rowId] = Date.now();
+    if (script === "kata") {
+      state.clearedKataRows[rowId] = Date.now();
+    } else {
+      state.clearedRows[rowId] = Date.now();
+    }
     save(state);
   }
 
@@ -146,13 +152,18 @@
       if (rec.level >= 3) mastered++;
       else if (rec.level >= 1) learning++;
     }
+    var clearedHiraCount = Object.keys(state.clearedRows).length;
+    var clearedKataCount = Object.keys(state.clearedKataRows).length;
     return {
       total: total,
       mastered: mastered,
       learning: learning,
-      clearedRowCount: Object.keys(state.clearedRows).length,
+      clearedHiraCount: clearedHiraCount,
+      clearedKataCount: clearedKataCount,
+      clearedRowCount: clearedHiraCount + clearedKataCount,
       stats: state.stats,
       clearedRows: state.clearedRows,
+      clearedKataRows: state.clearedKataRows,
       kanaMap: state.kana
     };
   }

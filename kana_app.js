@@ -14,6 +14,7 @@
     tab: "chart",          // chart | dojo | arena | record
     chartCategory: "seion",// seion | dakuon | youon
     chartScript: "both",   // hira | kata | both
+    dojoScript: "hira",    // hira | kata
     arenaScript: "hira",   // hira | kata | mix
     blitzDuration: 60,     // 30 | 60
     activeDojo: null,
@@ -148,16 +149,20 @@
   function renderChart() {
     var allIds = DATA.SEION.map(function (x) { return x.id; });
     var summary = STORE.getMasterySummary(allIds);
-    var nextRow = DATA.ROWS.find(function (r) { return !summary.clearedRows[r.id]; }) || DATA.ROWS[0];
+    var nextHiraRow = DATA.ROWS.find(function (r) { return !summary.clearedRows[r.id]; });
+    var nextKataRow = DATA.ROWS.find(function (r) { return !summary.clearedKataRows[r.id]; });
+    var nextDojoScript = nextHiraRow ? "hira" : (nextKataRow ? "kata" : "hira");
+    var nextRow = nextHiraRow || nextKataRow || DATA.ROWS[0];
+    var nextRowLabel = nextDojoScript === "kata" ? (nextRow.kataLabel || nextRow.label) + "（片）" : nextRow.label;
 
     var html = "";
     html += '<section class="hero-strip">';
     html += '  <div class="hero-metrics">';
     html += '    <div class="metric-chip"><span class="metric-val">' + summary.mastered + '<small>/' + summary.total + '</small></span><span class="metric-lbl">清音精通</span></div>';
-    html += '    <div class="metric-chip"><span class="metric-val">' + summary.clearedRowCount + '<small>/10</small></span><span class="metric-lbl">道場印章</span></div>';
+    html += '    <div class="metric-chip"><span class="metric-val">' + summary.clearedRowCount + '<small>/20</small></span><span class="metric-lbl">道場印章</span></div>';
     html += '    <div class="metric-chip"><span class="metric-val">' + summary.stats.bestCombo + '</span><span class="metric-lbl">最高連擊</span></div>';
     html += '  </div>';
-    html += '  <button type="button" class="btn btn-primary btn-sm" data-action="quick-dojo" data-row="' + nextRow.id + '">繼續闖關：' + esc(nextRow.label) + ' →</button>';
+    html += '  <button type="button" class="btn btn-primary btn-sm" data-action="quick-dojo" data-row="' + nextRow.id + '" data-dojo-row-script="' + nextDojoScript + '">繼續闖關：' + esc(nextRowLabel) + ' →</button>';
     html += '</section>';
 
     html += '<section class="washi-card">';
@@ -629,26 +634,32 @@
       return;
     }
 
+    var isKata = state.dojoScript === "kata";
     var summary = STORE.getMasterySummary(DATA.SEION.map(function (x) { return x.id; }));
     var html = '<section class="washi-card">';
     html += '  <div class="section-head">';
-    html += '    <div><h1 class="section-title">分行微課程道場</h1><p class="section-sub">每字交叉重複 3 次＋5 個生字各 2 次（先聽選、再積木拼字），錯題自動回流直到全對才蓋朱紅「済」印章！</p></div>';
+    html += '    <div><h1 class="section-title">分行微課程道場</h1><p class="section-sub">' + (isKata ? "片假名外來語特訓：每字交叉重複 3 次＋5 個實用外來語各 2 次，錯題自動回流直到全對才蓋朱紅「済」印章！" : "每字交叉重複 3 次＋5 個生字各 2 次（先聽選、再積木拼字），錯題自動回流直到全對才蓋朱紅「済」印章！") + '</p></div>';
+    html += '    <div class="segmented" role="group" aria-label="道場字體模式">';
+    html += '      <button type="button" class="seg-btn ' + (!isKata ? "is-active" : "") + '" data-dojo-script="hira">平假名（' + summary.clearedHiraCount + '/10）</button>';
+    html += '      <button type="button" class="seg-btn ' + (isKata ? "is-active" : "") + '" data-dojo-script="kata">片假名（' + summary.clearedKataCount + '/10）</button>';
+    html += '    </div>';
     html += '  </div>';
     html += '  <div class="dojo-grid">';
 
     for (var i = 0; i < DATA.ROWS.length; i++) {
       var row = DATA.ROWS[i];
       var items = DATA.getRowItems(row.id);
-      var cleared = !!summary.clearedRows[row.id];
-      var words = DATA.ROW_WORDS[row.id] || [];
+      var cleared = isKata ? !!summary.clearedKataRows[row.id] : !!summary.clearedRows[row.id];
+      var words = (isKata ? (DATA.KATA_ROW_WORDS && DATA.KATA_ROW_WORDS[row.id]) : DATA.ROW_WORDS[row.id]) || [];
+      var rowLabel = isKata ? (row.kataLabel || row.label) : row.label;
 
-      html += '<button type="button" class="dojo-row-card" data-start-dojo="' + row.id + '">';
+      html += '<button type="button" class="dojo-row-card" data-start-dojo="' + row.id + '" data-dojo-row-script="' + (isKata ? "kata" : "hira") + '">';
       html += '  <div class="dojo-card-top">';
-      html += '    <div><div class="dojo-row-name">' + esc(row.label) + '</div><div style="font-size:12.5px;color:var(--ink-muted)">' + esc(row.sub) + '・共 ' + (items.length * 3 + words.length * 2) + ' 題</div></div>';
+      html += '    <div><div class="dojo-row-name">' + esc(rowLabel) + '</div><div style="font-size:12.5px;color:var(--ink-muted)">' + esc(row.sub) + '・共 ' + (items.length * 3 + words.length * 2) + ' 題</div></div>';
       html += cleared ? '<span class="hanko-cleared" title="已通關">済</span>' : '<span class="stage-pill">開始闖關</span>';
       html += '  </div>';
-      html += '  <div class="dojo-kana-preview">' + items.map(function (x) { return esc(x.hira); }).join(" ") + '</div>';
-      html += '  <div style="font-size:12.5px;color:var(--ink-secondary);">5 生字：' + words.map(function (w) { return esc(w.jp); }).join("、") + '</div>';
+      html += '  <div class="dojo-kana-preview">' + items.map(function (x) { return esc(isKata ? x.kata : x.hira); }).join(" ") + '</div>';
+      html += '  <div style="font-size:12.5px;color:var(--ink-secondary);">5 ' + (isKata ? "外來語" : "生字") + '：' + words.map(function (w) { return esc(w.jp); }).join("、") + '</div>';
       html += '</button>';
     }
 
@@ -657,11 +668,15 @@
     rootEl.innerHTML = html;
   }
 
-  function startDojoRow(rowId) {
+  function startDojoRow(rowId, script) {
     clearAutoTimer();
+    var resolvedScript = script === "kata" ? "kata" : (script === "hira" ? "hira" : state.dojoScript || "hira");
+    state.dojoScript = resolvedScript;
+    var isKata = resolvedScript === "kata";
     var row = DATA.ROWS.find(function (r) { return r.id === rowId; });
     var items = DATA.getRowItems(rowId);
-    var words = (DATA.ROW_WORDS[rowId] || []).slice(0, 5);
+    var wordPool = isKata ? (DATA.KATA_ROW_WORDS && DATA.KATA_ROW_WORDS[rowId]) : DATA.ROW_WORDS[rowId];
+    var words = (wordPool || []).slice(0, 5);
 
     // Preload all kana & word MP3s for this row immediately
     if (typeof AUDIO.preload === "function") {
@@ -679,6 +694,8 @@
     syncNavActive();
     state.activeDojo = {
       row: row,
+      script: resolvedScript,
+      rowLabel: isKata ? (row.kataLabel || row.label) : row.label,
       items: items,
       words: words,
       stage: "intro", // intro | kana_drill | mid | word_drill | done
@@ -734,7 +751,7 @@
       d.stage = "done";
       d.currentTask = null;
       d.feedback = null;
-      STORE.markRowCleared(d.row.id);
+      STORE.markRowCleared(d.row.id, d.script);
       AUDIO.sfxStamp();
       renderDojoLesson();
       return;
@@ -743,6 +760,7 @@
     d.currentTask = task;
     d.feedback = null;
     var word = task.word;
+    var isKata = d.script === "kata";
 
     if (task.mode === "word_listen") {
       var otherWords = shuffle(d.words.filter(function (w) { return w.jp !== word.jp; }));
@@ -750,9 +768,17 @@
       d.built = [];
       d.tileBank = [];
     } else {
-      var distractors = shuffle(d.items.map(function (x) { return x.hira; }).filter(function (ch) {
-        return word.chars.indexOf(ch) === -1;
-      })).slice(0, 3);
+      var baseChars = d.items.map(function (x) { return isKata ? x.kata : x.hira; });
+      if (isKata) {
+        baseChars = baseChars.concat(["ー", "ン", "ス", "ト", "ル", "ク", "ツ", "シ", "ソ"]);
+      }
+      var uniquePool = [];
+      for (var u = 0; u < baseChars.length; u++) {
+        if (word.chars.indexOf(baseChars[u]) === -1 && uniquePool.indexOf(baseChars[u]) === -1) {
+          uniquePool.push(baseChars[u]);
+        }
+      }
+      var distractors = shuffle(uniquePool).slice(0, 3);
       d.built = [];
       d.tileBank = shuffle(word.chars.concat(distractors)).map(function (ch, idx) {
         return { ch: ch, uid: idx, used: false };
@@ -765,6 +791,7 @@
 
   function renderDojoLesson() {
     var d = state.activeDojo;
+    var isKata = d.script === "kata";
     var totalSteps = d.items.length + d.kanaTotal + d.wordTotal;
     var currentStep = d.stage === "intro" ? d.idx
       : d.stage === "kana_drill" ? d.items.length + d.kanaDone
@@ -773,10 +800,10 @@
       : totalSteps;
     var pct = Math.round((currentStep / Math.max(totalSteps, 1)) * 100);
 
-    var stageLabel = d.stage === "intro" ? "步驟 1/3・認識假名"
+    var stageLabel = d.stage === "intro" ? "步驟 1/3・認識" + (isKata ? "片假名" : "平假名")
       : d.stage === "kana_drill" ? "步驟 2/3・假名特訓 (" + d.kanaDone + "/" + d.kanaTotal + ")"
       : d.stage === "mid" ? "中場達陣！"
-      : d.stage === "word_drill" ? "步驟 3/3・生字實戰 (" + d.wordDone + "/" + d.wordTotal + ")"
+      : d.stage === "word_drill" ? "步驟 3/3・" + (isKata ? "外來語實戰" : "生字實戰") + " (" + d.wordDone + "/" + d.wordTotal + ")"
       : "通關蓋章！";
 
     var html = '<section class="washi-card">';
@@ -788,12 +815,16 @@
 
     if (d.stage === "intro") {
       var item = d.items[d.idx];
+      var mainCh = isKata ? item.kata : item.hira;
+      var subCh = isKata ? item.hira : item.kata;
+      var originKanji = isKata ? item.kataOrigin : item.hiraOrigin;
+      var mnemonicText = isKata ? item.kataMnemonic : item.hiraMnemonic;
       STORE.markSeen(item.id);
       html += '<div class="intro-card">';
-      html += '  <div style="font-size:13px;color:var(--ink-muted);margin-bottom:6px;">' + esc(d.row.label) + '（' + (d.idx + 1) + ' / ' + d.items.length + '）— 點擊假名重聽發音</div>';
-      html += '  <div class="intro-giant" data-speak="' + esc(item.hira) + '">' + esc(item.hira) + '<span class="intro-kata">' + esc(item.kata) + '</span></div>';
+      html += '  <div style="font-size:13px;color:var(--ink-muted);margin-bottom:6px;">' + esc(d.rowLabel) + '（' + (d.idx + 1) + ' / ' + d.items.length + '）— 點擊假名重聽發音</div>';
+      html += '  <div class="intro-giant" data-speak="' + esc(item.hira) + '">' + esc(mainCh) + '<span class="intro-kata">' + esc(subCh) + '</span></div>';
       html += '  <div style="margin:8px 0 14px;"><span class="modal-romaji-pill">' + esc(item.romaji) + '</span> <button type="button" class="btn btn-sm" data-speak="' + esc(item.hira) + '">🔊 聽發音</button></div>';
-      html += '  <div class="origin-box" style="text-align:left;max-width:480px;margin:0 auto 12px;"><div class="origin-head"><span>字源聯想</span><span class="origin-kanji">' + esc(item.hiraOrigin) + ' → ' + esc(item.hira) + '</span></div><p class="origin-text">' + esc(item.hiraMnemonic) + '</p></div>';
+      html += '  <div class="origin-box" style="text-align:left;max-width:480px;margin:0 auto 12px;"><div class="origin-head"><span>' + (isKata ? "片假名字源聯想" : "字源聯想") + '</span><span class="origin-kanji">' + esc(originKanji) + ' → ' + esc(mainCh) + '</span></div><p class="origin-text">' + esc(mnemonicText) + '</p></div>';
       html += '  <div class="pron-tip" style="text-align:left;max-width:480px;margin:0 auto 16px;"><strong>發音提示：</strong>' + esc(item.zhHint) + '</div>';
       html += '  <button type="button" class="btn btn-primary" data-dojo-next-intro="1">' + (d.idx + 1 < d.items.length ? "下一個假名 →" : "開始假名 3 輪特訓 (" + d.kanaTotal + " 題) →") + '</button>';
       html += '</div>';
@@ -801,7 +832,7 @@
       var task = d.currentTask;
       var target = task.item;
       var roundDesc = task.round === 1 ? "第 1 輪・本行聽音辨字"
-        : task.round === 2 ? "第 2 輪・音形對應（" + target.romaji + "）"
+        : task.round === 2 ? "第 2 輪・音形對應（" + target.romaji + (isKata ? "・" + target.hira : "") + "）"
         : "第 3 輪・進階干擾辨識";
       html += '<div class="' + (!d.feedback ? "quiz-stage-fresh" : "") + '">';
       html += '<div class="quiz-prompt-box">';
@@ -811,7 +842,7 @@
       if (d.combo >= 2) html += '<span class="combo-badge is-pop">' + d.combo + ' COMBO</span>';
       html += '  </div>';
       if (task.round === 2) {
-        html += '  <div style="font-size:20px;font-weight:700;color:var(--indigo);margin-bottom:8px;">' + esc(target.romaji) + '</div>';
+        html += '  <div style="font-size:20px;font-weight:700;color:var(--indigo);margin-bottom:8px;">' + esc(target.romaji) + (isKata ? ' <small style="font-weight:500;color:var(--ink-muted)">(' + esc(target.hira) + ')</small>' : '') + '</div>';
       }
       html += '  <button type="button" class="quiz-audio-btn" data-speak="' + esc(target.hira) + '" aria-label="播放發音">🔊</button>';
       html += '</div>';
@@ -825,7 +856,7 @@
         }
         html += '<button type="button" class="' + cls + '" data-dojo-pick="' + opt.id + '" ' + (d.feedback ? "disabled" : "") + '>';
         html += '  <span class="keycap-hint">' + (i + 1) + '</span>';
-        html += '  <span>' + esc(opt.hira) + '</span>';
+        html += '  <span>' + esc(isKata ? opt.kata : opt.hira) + '</span>';
         if (d.feedback && !d.feedback.ok) html += '<span style="font-size:13px;font-family:var(--font-sans);color:var(--ink-muted)">' + esc(opt.romaji) + '</span>';
         html += '</button>';
       }
@@ -839,8 +870,8 @@
       html += '<div class="intro-card">';
       html += '  <div style="margin-bottom:12px;"><span class="hanko-cleared is-slam" style="width:66px;height:66px;font-size:26px;">良</span></div>';
       html += '  <h2 style="font-family:var(--font-serif);margin:0 0 8px;">假名 ' + d.kanaTotal + ' 題全數過關！</h2>';
-      html += '  <p style="color:var(--ink-secondary);margin:0 0 18px;">接下來進入「5 個生字 × 2 輪實戰」（共 ' + d.wordTotal + ' 題）：第 1 輪聽音選字義、第 2 輪積木拼字！</p>';
-      html += '  <button type="button" class="btn btn-primary" data-dojo-start-words="1">開始生字實戰 →</button>';
+      html += '  <p style="color:var(--ink-secondary);margin:0 0 18px;">接下來進入「5 個' + (isKata ? "外來語生字" : "生字") + ' × 2 輪實戰」（共 ' + d.wordTotal + ' 題）：第 1 輪聽音選字義、第 2 輪積木拼字！</p>';
+      html += '  <button type="button" class="btn btn-primary" data-dojo-start-words="1">開始' + (isKata ? "外來語實戰" : "生字實戰") + ' →</button>';
       html += '</div>';
     } else if (d.stage === "word_drill" && d.currentTask) {
       var wTask = d.currentTask;
@@ -863,10 +894,11 @@
             if (wOpt.jp === word.jp) wCls += " is-correct";
             else if (d.feedback.picked === wOpt.jp) wCls += " is-wrong";
           }
+          var wSub = esc(wOpt.zh) + (wOpt.kanji ? '（' + esc(wOpt.kanji) + '）' : (wOpt.origin ? '（' + esc(wOpt.origin) + '）' : ''));
           html += '<button type="button" class="' + wCls + '" data-dojo-word-pick="' + esc(wOpt.jp) + '" ' + (d.feedback ? "disabled" : "") + '>';
           html += '  <span class="keycap-hint">' + (wi + 1) + '</span>';
           html += '  <span>' + esc(wOpt.jp) + '</span>';
-          html += '  <span style="font-size:13.5px;font-family:var(--font-sans);color:var(--ink-secondary)">' + esc(wOpt.zh) + (wOpt.kanji ? '（' + esc(wOpt.kanji) + '）' : '') + '</span>';
+          html += '  <span style="font-size:13.5px;font-family:var(--font-sans);color:var(--ink-secondary)">' + wSub + '</span>';
           html += '</button>';
         }
         html += '</div>';
@@ -883,7 +915,11 @@
         html += '    <span style="font-size:13px;color:var(--ink-muted);">第 2 輪・積木拼出日文單字・剩餘 ' + (d.wordQueue.length + 1) + ' 題</span>';
         if (d.combo >= 2) html += '<span class="combo-badge is-pop">' + d.combo + ' COMBO</span>';
         html += '  </div>';
-        html += '  <div style="font-family:var(--font-serif);font-size:28px;font-weight:700;margin-bottom:8px;">' + esc(word.zh) + (word.kanji ? ' <small style="font-size:16px;color:var(--ink-muted)">（' + esc(word.kanji) + '）</small>' : '') + '</div>';
+        var subHint = word.kanji ? '（' + esc(word.kanji) + '）' : (word.origin ? '（' + esc(word.origin) + '）' : '');
+        html += '  <div style="font-family:var(--font-serif);font-size:28px;font-weight:700;margin-bottom:6px;">' + esc(word.zh) + (subHint ? ' <small style="font-size:15px;color:var(--ink-muted)">' + subHint + '</small>' : '') + '</div>';
+        if (word.note) {
+          html += '  <div style="font-size:13px;color:var(--ink-secondary);margin-bottom:10px;">💡 ' + esc(word.note) + '</div>';
+        }
         html += '  <button type="button" class="btn btn-sm" data-speak="' + esc(word.jp) + '">🔊 聽單字發音</button>';
         html += '</div>';
 
@@ -910,9 +946,9 @@
     } else if (d.stage === "done") {
       html += '<div class="intro-card">';
       html += '  <div style="margin-bottom:14px;"><span class="hanko-cleared is-slam" style="width:74px;height:74px;font-size:34px;border-width:3px;">済</span></div>';
-      html += '  <h2 style="font-family:var(--font-serif);margin:0 0 6px;">' + esc(d.row.label) + ' 道場完美通關！</h2>';
+      html += '  <h2 style="font-family:var(--font-serif);margin:0 0 6px;">' + esc(d.rowLabel) + (isKata ? "（片假名）" : "") + ' 道場完美通關！</h2>';
       html += '  <p style="color:var(--ink-secondary);margin:0 0 8px;">最高連擊 ' + d.maxCombo + ' Combo・錯題全數修正（共補考 ' + d.mistakes + ' 次）</p>';
-      html += '  <p style="color:var(--ink-muted);font-size:13.5px;margin:0 0 18px;">已熟練 5 生字：' + d.words.map(function (w) { return "「" + esc(w.jp) + "」"; }).join("、") + '</p>';
+      html += '  <p style="color:var(--ink-muted);font-size:13.5px;margin:0 0 18px;">已熟練 5 ' + (isKata ? "外來語" : "生字") + '：' + d.words.map(function (w) { return "「" + esc(w.jp) + "」"; }).join("、") + '</p>';
       html += '  <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;">';
       html += '    <button type="button" class="btn" data-action="exit-dojo">回道場選單</button>';
       html += '    <button type="button" class="btn btn-primary" data-tab="arena">去趣味挑戰場試身手 →</button>';
@@ -1470,14 +1506,28 @@
 
     var html = "";
     html += '<section class="washi-card">';
-    html += '  <div class="section-head"><div><h1 class="section-title">道場印章牆（' + summary.clearedRowCount + ' / 10）</h1><p class="section-sub">完成每一行的「分行道場」即可蓋上一枚朱紅印章。</p></div></div>';
+    html += '  <div class="section-head"><div><h1 class="section-title">道場印章牆（' + summary.clearedRowCount + ' / 20）</h1><p class="section-sub">完成平假名與片假名各 10 行「分行道場」，集滿 20 枚朱紅「済」印章！</p></div></div>';
+
+    html += '  <div style="font-size:13.5px;font-weight:700;color:var(--ink-secondary);margin:4px 0 10px;">平假名印章（' + summary.clearedHiraCount + ' / 10）</div>';
     html += '  <div class="stamp-wall">';
     for (var i = 0; i < DATA.ROWS.length; i++) {
       var row = DATA.ROWS[i];
       var stamped = !!summary.clearedRows[row.id];
-      html += '<button type="button" class="stamp-slot ' + (stamped ? "is-stamped" : "") + '" data-start-dojo="' + row.id + '">';
+      html += '<button type="button" class="stamp-slot ' + (stamped ? "is-stamped" : "") + '" data-start-dojo="' + row.id + '" data-dojo-row-script="hira">';
       html += '  <div class="stamp-circle">' + (stamped ? "済" : esc(row.badge)) + '</div>';
       html += '  <span style="font-size:13px;font-weight:700;">' + esc(row.label) + '</span>';
+      html += '</button>';
+    }
+    html += '  </div>';
+
+    html += '  <div style="font-size:13.5px;font-weight:700;color:var(--ink-secondary);margin:18px 0 10px;">片假名印章（' + summary.clearedKataCount + ' / 10）</div>';
+    html += '  <div class="stamp-wall">';
+    for (var ki = 0; ki < DATA.ROWS.length; ki++) {
+      var kRow = DATA.ROWS[ki];
+      var kStamped = !!summary.clearedKataRows[kRow.id];
+      html += '<button type="button" class="stamp-slot ' + (kStamped ? "is-stamped" : "") + '" data-start-dojo="' + kRow.id + '" data-dojo-row-script="kata">';
+      html += '  <div class="stamp-circle">' + (kStamped ? "済" : esc(kRow.kataBadge || kRow.badge)) + '</div>';
+      html += '  <span style="font-size:13px;font-weight:700;">' + esc(kRow.kataLabel || kRow.label) + '</span>';
       html += '</button>';
     }
     html += '  </div>';
@@ -1560,13 +1610,19 @@
       return;
     }
     if (target.getAttribute("data-action") === "quick-dojo") {
-      startDojoRow(target.getAttribute("data-row"));
+      startDojoRow(target.getAttribute("data-row"), target.getAttribute("data-dojo-row-script"));
       return;
     }
 
     // Dojo controls
+    if (target.hasAttribute("data-dojo-script")) {
+      state.dojoScript = target.getAttribute("data-dojo-script");
+      AUDIO.sfxClick();
+      renderDojo();
+      return;
+    }
     if (target.hasAttribute("data-start-dojo")) {
-      startDojoRow(target.getAttribute("data-start-dojo"));
+      startDojoRow(target.getAttribute("data-start-dojo"), target.getAttribute("data-dojo-row-script"));
       return;
     }
     if (target.getAttribute("data-action") === "exit-dojo") {
@@ -1606,10 +1662,11 @@
         AUDIO.sfxWrong();
       }
       STORE.recordAnswer(ans.id, ok, d2.combo);
+      var ansGlyph = d2.script === "kata" ? ans.kata : ans.hira;
       d2.feedback = {
         ok: ok,
         picked: picked,
-        msg: ok ? "答對了！" + ans.hira + " (" + ans.romaji + ")" : "正確答案是「" + ans.hira + " (" + ans.romaji + ")」，本題稍後會再出現！"
+        msg: ok ? "答對了！" + ansGlyph + " (" + ans.romaji + ")" : "正確答案是「" + ansGlyph + " (" + ans.romaji + ")」，本題稍後會再出現！"
       };
       renderDojoLesson();
       if (ok) {
@@ -1646,10 +1703,11 @@
         requeueMistake(dw.wordQueue, dw.currentTask);
         AUDIO.sfxWrong();
       }
+      var noteSuffix = wTarget.note ? "（" + wTarget.note + "）" : "";
       dw.feedback = {
         ok: wOk,
         picked: wPicked,
-        msg: wOk ? "答對了！「" + wTarget.jp + "」＝ " + wTarget.zh : "正確答案是「" + wTarget.jp + "（" + wTarget.zh + "）」，稍後再考一次！"
+        msg: wOk ? "答對了！「" + wTarget.jp + "」＝ " + wTarget.zh : "正確答案是「" + wTarget.jp + "（" + wTarget.zh + "）」" + noteSuffix + "，稍後再考一次！"
       };
       renderDojoLesson();
       if (wOk) {
