@@ -7,7 +7,7 @@
    - 授權：MIT License（Copyright (c) 2025 Levon）
 
 2. **範例、道場與拼圖單字朗讀（135 個日語詞彙）**
-   - 來源：Google Gemini Native TTS（`gemini-2.5-flash-preview-tts`，聲線 `Aoede`），透過 [scripts/build_kana_audio_gemini.py](scripts/build_kana_audio_gemini.py) 預先產出。
+   - 來源：Microsoft Edge Neural TTS（`ja-JP-NanamiNeural`，原速 `+0%` 搭配漢字重音引導），透過 [scripts/build_kana_audio.py](scripts/build_kana_audio.py) 預先產出。
 
 3. **92 個平假名／片假名標準筆順向量資料**
    - 來源：[KanjiVG](https://github.com/KanjiVG/kanjivg)（透過 [scripts/build_kana_strokes.py](scripts/build_kana_strokes.py) 打包為 `kana_strokes.js`）

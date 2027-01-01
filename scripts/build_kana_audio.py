@@ -1,8 +1,13 @@
-r"""Batch Japanese MP3 synthesizer for 五十音道場 using edge-tts.
+r"""Batch Japanese vocabulary MP3 synthesizer for 五十音道場 using edge-tts (NanamiNeural).
+
+- Preserves the 104 MIT open-source human-recorded Gojuon kana MP3s untouched.
+- Synthesizes all 135 vocabulary words (from kana_data.js `jp: "..."` fields)
+  using `ja-JP-NanamiNeural` at natural speed (`rate="+0%"`), passing unambiguous
+  Kanji forms where available so the Japanese TTS engine resolves standard Tokyo
+  pitch accent accurately.
 
 Usage:
-  .\.venv\Scripts\python.exe scripts/build_kana_audio.py --voice nanami
-  .\.venv\Scripts\python.exe scripts/build_kana_audio.py --voice keita   # future male voice
+  .\.venv\Scripts\python.exe scripts/build_kana_audio.py --voice nanami --force
 """
 
 from __future__ import annotations
@@ -31,30 +36,83 @@ VOICE_LABELS = {
     "keita": "男聲 (Keita)",
 }
 
-# Safeguards so single kana aren't misread as particles (e.g. は->wa, へ->e)
-KANA_TTS_OVERRIDES = {
-    "は": "ハ",
-    "へ": "ヘ",
-    "を": "オ",
-    "ん": "ン",
-    "ぢ": "ジ",
-    "づ": "ズ",
+# Unambiguous Kanji forms to guide accurate standard Tokyo pitch accent.
+# Words with multiple readings (e.g. 明日 あす/あした, 私 わたくし/わたし, 日本 にっぽん/にほん)
+# are intentionally kept in hiragana so the reading matches `jp` 100%.
+KANJI_ACCENT_GUIDES = {
+    "あめ": "雨",
+    "いぬ": "犬",
+    "うみ": "海",
+    "えき": "駅",
+    "おちゃ": "お茶",
+    "かさ": "傘",
+    "きって": "切手",
+    "くつ": "靴",
+    "けしき": "景色",
+    "こども": "子供",
+    "さくら": "桜",
+    "しお": "塩",
+    "すし": "寿司",
+    "せかい": "世界",
+    "たまご": "卵",
+    "ちず": "地図",
+    "てがみ": "手紙",
+    "とけい": "時計",
+    "なつ": "夏",
+    "にく": "肉",
+    "ねこ": "猫",
+    "のり": "海苔",
+    "はな": "花",
+    "ひと": "人",
+    "ふゆ": "冬",
+    "へや": "部屋",
+    "ほし": "星",
+    "みず": "水",
+    "むし": "虫",
+    "めがね": "眼鏡",
+    "もも": "桃",
+    "やま": "山",
+    "ゆき": "雪",
+    "よる": "夜",
+    "らいねん": "来年",
+    "りんご": "林檎",
+    "るす": "留守",
+    "れきし": "歴史",
+    "ろうそく": "蝋燭",
+    "みずをのむ": "水を飲む",
+    "ほんをよむ": "本を読む",
+    "ほん": "本",
+    "あい": "愛",
+    "あお": "青",
+    "いえ": "家",
+    "うえ": "上",
+    "あか": "赤",
+    "いけ": "池",
+    "こえ": "声",
+    "かお": "顔",
+    "あさ": "朝",
+    "すいか": "西瓜",
+    "かに": "蟹",
+    "はし": "箸",
+    "みみ": "耳",
+    "ゆめ": "夢",
+    "みかん": "蜜柑",
+    "かわ": "川",
 }
 
 
-def extract_spoken_texts(js_text: str) -> list[str]:
-    """Extract all unique Japanese strings spoken in kana_data.js."""
-    seen: dict[str, None] = {}
-
-    # 1. All kana hira entries (Seion 46 + Dakuon 25 + Youon 33)
+def extract_kana_and_words(js_text: str) -> tuple[list[str], list[str]]:
+    kana_seen: dict[str, None] = {}
     for m in re.finditer(r'\bhira:\s*"([^"]+)"', js_text):
-        seen.setdefault(m.group(1), None)
+        kana_seen.setdefault(m.group(1), None)
 
-    # 2. All example/dojo/puzzle words (jp: "...")
+    word_seen: dict[str, None] = {}
     for m in re.finditer(r'\bjp:\s*"([^"]+)"', js_text):
-        seen.setdefault(m.group(1), None)
+        w = m.group(1)
+        if w not in kana_seen:
+            word_seen.setdefault(w, None)
 
-    return list(seen.keys())
+    return list(kana_seen.keys()), list(word_seen.keys())
 
 
 def make_filename(text: str) -> str:
@@ -62,16 +120,9 @@ def make_filename(text: str) -> str:
     return f"k_{digest}.mp3"
 
 
-def tts_input_for(text: str) -> tuple[str, str]:
-    """Return (tts_text, rate) tuned for crisp Japanese pronunciation."""
-    if text in KANA_TTS_OVERRIDES:
-        return KANA_TTS_OVERRIDES[text], "-12%"
-    # Single kana or 2-char youon (e.g. きゃ)
-    if len(text) <= 2 and all(("\u3040" <= ch <= "\u309f") for ch in text):
-        # Single kana gets slightly slower rate so it's clear and unclipped
-        rate = "-12%" if len(text) == 1 else "-8%"
-        return text, rate
-    return text, "-5%"
+def tts_input_for(word: str) -> tuple[str, str]:
+    """Return (tts_text, rate) with Kanji accent guide at natural +0% rate."""
+    return KANJI_ACCENT_GUIDES.get(word, word), "+0%"
 
 
 async def synth_one(
@@ -103,16 +154,20 @@ async def synth_one(
 async def build_voice(voice_key: str, force: bool, concurrency: int) -> None:
     voice_name = VOICE_MAP[voice_key]
     js_text = DATA_JS.read_text(encoding="utf-8")
-    texts = extract_spoken_texts(js_text)
+    kana_list, word_list = extract_kana_and_words(js_text)
 
     out_dir = AUDIO_ROOT / voice_key
     out_dir.mkdir(parents=True, exist_ok=True)
 
-    print(f"[kana-tts] Voice: {voice_key} ({voice_name}) | Targets: {len(texts)} clips")
+    print(
+        f"[kana-tts] Voice: {voice_key} ({voice_name}, rate=+0%) | "
+        f"Kana preserved: {len(kana_list)} | Words to build: {len(word_list)}",
+        flush=True,
+    )
     sem = asyncio.Semaphore(concurrency)
     tasks = [
-        synth_one(sem, t, voice_name, out_dir / make_filename(t), force)
-        for t in texts
+        synth_one(sem, w, voice_name, out_dir / make_filename(w), force)
+        for w in word_list
     ]
     results = await asyncio.gather(*tasks)
 
@@ -120,20 +175,20 @@ async def build_voice(voice_key: str, force: bool, concurrency: int) -> None:
     cached_count = sum(1 for _, ok, status in results if ok and status == "cached")
     failed = [(t, err) for t, ok, err in results if not ok]
 
-    print(f"[kana-tts] Done: {ok_count}/{len(texts)} OK ({cached_count} cached, {len(failed)} failed)")
+    print(f"[kana-tts] Done: {ok_count}/{len(word_list)} OK ({cached_count} cached, {len(failed)} failed)", flush=True)
     for t, err in failed[:10]:
-        print(f"  FAILED: {t} -> {err}")
+        print(f"  FAILED: {t} -> {err}", flush=True)
     if failed:
         raise SystemExit(1)
 
-    # Discover all ready voice directories
     available_voices = []
     for vk in VOICE_MAP:
         vdir = AUDIO_ROOT / vk
         if vdir.is_dir() and any(vdir.glob("*.mp3")):
             available_voices.append({"id": vk, "label": VOICE_LABELS[vk]})
 
-    files_map = {t: make_filename(t) for t in texts}
+    all_texts = kana_list + word_list
+    files_map = {t: make_filename(t) for t in all_texts}
     manifest = {
         "defaultVoice": "nanami" if any(v["id"] == "nanami" for v in available_voices) else available_voices[0]["id"],
         "voices": available_voices,
@@ -152,14 +207,14 @@ async def build_voice(voice_key: str, force: bool, concurrency: int) -> None:
     )
     MANIFEST_JS.write_text(manifest_code, encoding="utf-8")
     total_kb = sum(p.stat().st_size for p in out_dir.glob("*.mp3")) / 1024
-    print(f"[kana-tts] Manifest written: {MANIFEST_JS.name} | Total size ({voice_key}): {total_kb:.1f} KB")
+    print(f"[kana-tts] Manifest written: {MANIFEST_JS.name} ({len(all_texts)} clips) | Total size ({voice_key}): {total_kb:.1f} KB", flush=True)
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Build edge-tts MP3 audio for 五十音道場")
+    parser = argparse.ArgumentParser(description="Build edge-tts MP3 audio for 五十音道場 vocabulary")
     parser.add_argument("--voice", choices=list(VOICE_MAP.keys()), default="nanami")
-    parser.add_argument("--force", action="store_true", help="Regenerate existing MP3 files")
-    parser.add_argument("--concurrency", type=int, default=4)
+    parser.add_argument("--force", action="store_true", help="Regenerate existing vocabulary MP3 files")
+    parser.add_argument("--concurrency", type=int, default=6)
     args = parser.parse_args()
     asyncio.run(build_voice(args.voice, args.force, args.concurrency))
 

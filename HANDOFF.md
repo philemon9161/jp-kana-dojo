@@ -29,9 +29,9 @@
 | `kana_audio.js` | MP3 優先（含記憶體快取與 `AUDIO.preload()` 預載）＋ Web Speech API 備援＋ Web Audio API 合成遊戲音效 |
 | `kana_store.js` | 熟練度四段熱力圖（0–3）、道場 20 枚印章（平假名 10＋片假名 10）、閃電戰高分、最高連擊與弱點假名統計 |
 | `kana_app.js` | 四大頁籤完整互動控制器與快捷鍵處理 |
-| `audio/nanami/*.mp3` | 239 個 MP3：104 個 MIT 開源真人標準五十音 ＋ 135 個 Gemini Native TTS（`Aoede`）自然單字音檔（合計約 1.8 MB） |
-| `scripts/build_kana_audio_gemini.py` | Gemini Native TTS 批次產音與靜音切分腳本（保留 104 真人五十音，重產全部單字） |
-| `scripts/build_kana_audio.py` | 備用 `edge-tts` 批次產音腳本 |
+| `audio/nanami/*.mp3` | 239 個 MP3：104 個 MIT 開源真人標準五十音 ＋ 135 個 `ja-JP-NanamiNeural` 原速漢字引導單字音檔（合計約 2.1 MB） |
+| `scripts/build_kana_audio.py` | 批次產音腳本（保留 104 真人五十音，以原速 `+0%`＋漢字重音引導重產全部單字） |
+| `scripts/build_kana_audio_gemini.py` | 備用 Gemini Native TTS 批次產音腳本 |
 | `scripts/build_kana_strokes.py` | 從 KanjiVG 抓取並打包 92 字筆順 SVG 的腳本 |
 | `pyproject.toml` | Python 音訊建置工具相依設定（`edge-tts`） |
 | `AUDIO_CREDITS.md` | 音訊（MIT `veardk/just-gojuon`、`edge-tts`）與筆順（CC BY-SA 3.0 KanjiVG）授權標示 |
