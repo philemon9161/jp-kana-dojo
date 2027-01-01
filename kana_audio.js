@@ -117,7 +117,7 @@
     if (!fname) return null;
     var base = m.basePath || "audio";
     var voice = currentVoice || m.defaultVoice || "nanami";
-    return base + "/" + voice + "/" + fname + "?v=4";
+    return base + "/" + voice + "/" + fname + "?v=5";
   }
 
   function preload(textList) {
