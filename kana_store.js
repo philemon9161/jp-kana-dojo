@@ -197,6 +197,189 @@
     save(defaultState());
   }
 
+  function toNonNegInt(val) {
+    var n = Number(val);
+    if (!isFinite(n) || n < 0) return 0;
+    return Math.floor(n);
+  }
+
+  function sanitizeState(raw) {
+    if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
+    var hasKnownKey = ("kana" in raw) || ("clearedRows" in raw) || ("clearedKataRows" in raw) || ("stats" in raw);
+    if (!hasKnownKey) return null;
+
+    var out = defaultState();
+    if (raw.kana && typeof raw.kana === "object" && !Array.isArray(raw.kana)) {
+      var kanaKeys = Object.keys(raw.kana);
+      for (var i = 0; i < kanaKeys.length; i++) {
+        var kid = kanaKeys[i];
+        var rec = raw.kana[kid];
+        if (!rec || typeof rec !== "object") continue;
+        var clean = {
+          seen: toNonNegInt(rec.seen),
+          correct: toNonNegInt(rec.correct),
+          wrong: toNonNegInt(rec.wrong),
+          streak: toNonNegInt(rec.streak),
+          level: 0
+        };
+        clean.level = Math.max(Math.min(toNonNegInt(rec.level), 3), computeLevel(clean));
+        if (clean.seen > 0 && clean.level === 0) clean.level = 1;
+        out.kana[kid] = clean;
+      }
+    }
+
+    if (raw.clearedRows && typeof raw.clearedRows === "object" && !Array.isArray(raw.clearedRows)) {
+      var hKeys = Object.keys(raw.clearedRows);
+      for (var h = 0; h < hKeys.length; h++) {
+        if (raw.clearedRows[hKeys[h]]) {
+          out.clearedRows[hKeys[h]] = toNonNegInt(raw.clearedRows[hKeys[h]]) || Date.now();
+        }
+      }
+    }
+
+    if (raw.clearedKataRows && typeof raw.clearedKataRows === "object" && !Array.isArray(raw.clearedKataRows)) {
+      var kKeys = Object.keys(raw.clearedKataRows);
+      for (var k = 0; k < kKeys.length; k++) {
+        if (raw.clearedKataRows[kKeys[k]]) {
+          out.clearedKataRows[kKeys[k]] = toNonNegInt(raw.clearedKataRows[kKeys[k]]) || Date.now();
+        }
+      }
+    }
+
+    if (raw.stats && typeof raw.stats === "object" && !Array.isArray(raw.stats)) {
+      var statKeys = Object.keys(out.stats);
+      for (var s = 0; s < statKeys.length; s++) {
+        var sk = statKeys[s];
+        if (sk in raw.stats) {
+          out.stats[sk] = toNonNegInt(raw.stats[sk]);
+        }
+      }
+    }
+
+    return out;
+  }
+
+  function mergeStates(current, incoming) {
+    var out = defaultState();
+
+    // Merge kana: preserve higher mastery / richer practice record
+    var allKana = {};
+    var cKeys = Object.keys(current.kana || {});
+    var iKeys = Object.keys(incoming.kana || {});
+    for (var a = 0; a < cKeys.length; a++) allKana[cKeys[a]] = true;
+    for (var b = 0; b < iKeys.length; b++) allKana[iKeys[b]] = true;
+
+    var mergedKeys = Object.keys(allKana);
+    for (var m = 0; m < mergedKeys.length; m++) {
+      var id = mergedKeys[m];
+      var cur = current.kana[id];
+      var inc = incoming.kana[id];
+      if (!cur) {
+        out.kana[id] = Object.assign({}, inc);
+      } else if (!inc) {
+        out.kana[id] = Object.assign({}, cur);
+      } else {
+        var curScore = cur.level * 10000 + cur.correct * 10 + cur.seen;
+        var incScore = inc.level * 10000 + inc.correct * 10 + inc.seen;
+        out.kana[id] = Object.assign({}, incScore >= curScore ? inc : cur);
+      }
+    }
+
+    // Union of cleared rows (keep earliest non-zero timestamp)
+    out.clearedRows = Object.assign({}, current.clearedRows, incoming.clearedRows);
+    out.clearedKataRows = Object.assign({}, current.clearedKataRows, incoming.clearedKataRows);
+
+    // Stats: take max of each counter
+    var statKeys = Object.keys(out.stats);
+    for (var s = 0; s < statKeys.length; s++) {
+      var sk = statKeys[s];
+      out.stats[sk] = Math.max(toNonNegInt(current.stats[sk]), toNonNegInt(incoming.stats[sk]));
+    }
+    return out;
+  }
+
+  function exportBackup() {
+    var prefs = {};
+    try {
+      if (global.localStorage) {
+        var rate = global.localStorage.getItem("jp_daily:v3:speech_rate");
+        var sfx = global.localStorage.getItem("jp_daily:kana:v1:sfx_enabled");
+        var voice = global.localStorage.getItem("jp_daily:kana:v1:voice");
+        if (rate !== null) prefs.speechRate = parseFloat(rate);
+        if (sfx !== null) prefs.sfxEnabled = sfx !== "0";
+        if (voice !== null) prefs.voice = voice;
+      }
+    } catch (_e) {}
+
+    return {
+      app: "jp-kana-dojo",
+      schemaVersion: 1,
+      exportedAt: new Date().toISOString(),
+      profileId: getActiveProfileId(),
+      data: load(),
+      preferences: prefs
+    };
+  }
+
+  function importBackup(input, mode) {
+    var parsed = input;
+    if (typeof input === "string") {
+      try {
+        parsed = JSON.parse(input);
+      } catch (_e) {
+        return { ok: false, error: "JSON 格式錯誤，請確認檔案或備份內容是否完整。" };
+      }
+    }
+    if (!parsed || typeof parsed !== "object") {
+      return { ok: false, error: "無法辨識的備份格式。" };
+    }
+    if (parsed.app && parsed.app !== "jp-kana-dojo") {
+      return { ok: false, error: "此檔案不是《五十音道場》的備份檔。" };
+    }
+
+    var rawData = parsed.data && typeof parsed.data === "object" ? parsed.data : parsed;
+    var incoming = sanitizeState(rawData);
+    if (!incoming) {
+      return { ok: false, error: "備份內容缺少學習紀錄欄位（kana / clearedRows / stats）。" };
+    }
+
+    var resolvedMode = mode === "replace" ? "replace" : "merge";
+    var finalState = resolvedMode === "merge" ? mergeStates(load(), incoming) : incoming;
+    save(finalState);
+
+    // Optionally restore preferences on replace mode
+    if (resolvedMode === "replace" && parsed.preferences && typeof parsed.preferences === "object") {
+      try {
+        if (global.localStorage) {
+          var p = parsed.preferences;
+          if ([0.7, 0.85, 1.0, 1.15].indexOf(p.speechRate) !== -1) {
+            global.localStorage.setItem("jp_daily:v3:speech_rate", String(p.speechRate));
+          }
+          if (typeof p.sfxEnabled === "boolean") {
+            global.localStorage.setItem("jp_daily:kana:v1:sfx_enabled", p.sfxEnabled ? "1" : "0");
+          }
+        }
+      } catch (_e) {}
+    }
+
+    var mastered = 0;
+    var kIds = Object.keys(finalState.kana);
+    for (var i = 0; i < kIds.length; i++) {
+      if (finalState.kana[kIds[i]] && finalState.kana[kIds[i]].level >= 3) mastered++;
+    }
+    return {
+      ok: true,
+      mode: resolvedMode,
+      summary: {
+        mastered: mastered,
+        clearedHiraCount: Object.keys(finalState.clearedRows).length,
+        clearedKataCount: Object.keys(finalState.clearedKataRows).length,
+        clearedRowCount: Object.keys(finalState.clearedRows).length + Object.keys(finalState.clearedKataRows).length,
+        totalAnswered: finalState.stats.totalAnswered
+      }
+    };
+  }
+
   global.KANA_STORE = {
     load: load,
     markSeen: markSeen,
@@ -207,6 +390,8 @@
     getKanaLevel: getKanaLevel,
     getMasterySummary: getMasterySummary,
     getWeakestKana: getWeakestKana,
-    resetProgress: resetProgress
+    resetProgress: resetProgress,
+    exportBackup: exportBackup,
+    importBackup: importBackup
   };
 })(window);

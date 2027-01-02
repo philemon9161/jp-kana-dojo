@@ -20,7 +20,10 @@
     activeDojo: null,
     activeGame: null,
     blitzTimerId: null,
-    autoTimerId: null
+    autoTimerId: null,
+    backupImportMode: "merge", // merge | replace
+    backupPasteOpen: false,
+    backupNotice: null
   };
 
   var rootEl = null;
@@ -1569,7 +1572,96 @@
     html += '  </div>';
     html += '</section>';
 
+    html += '<section class="washi-card">';
+    html += '  <div class="section-head">';
+    html += '    <div><h2 class="section-title">學習進度備份與還原</h2><p class="section-sub">匯出熟練度、20 枚道場印章與統計成 JSON，方便手機與電腦跨裝置同步或保存備份。</p></div>';
+    html += '    <div class="segmented" role="group" aria-label="匯入模式">';
+    html += '      <button type="button" class="seg-btn ' + (state.backupImportMode === "merge" ? "is-active" : "") + '" data-backup-mode="merge">合併進度</button>';
+    html += '      <button type="button" class="seg-btn ' + (state.backupImportMode === "replace" ? "is-active" : "") + '" data-backup-mode="replace">覆蓋還原</button>';
+    html += '    </div>';
+    html += '  </div>';
+    html += '  <div class="backup-actions">';
+    html += '    <button type="button" class="btn btn-primary btn-sm" data-action="export-backup">⬇ 匯出 JSON 檔</button>';
+    html += '    <button type="button" class="btn btn-sm" data-action="copy-backup">📋 複製備份碼</button>';
+    html += '    <button type="button" class="btn btn-sm" data-action="trigger-import-file">⬆ 匯入 JSON 檔</button>';
+    html += '    <button type="button" class="btn btn-sm" data-action="toggle-paste-import">' + (state.backupPasteOpen ? "收起貼上區" : "📥 貼上備份碼匯入") + '</button>';
+    html += '    <input type="file" id="kana-backup-file-input" class="is-hidden" accept=".json,application/json">';
+    html += '  </div>';
+    html += '  <p class="backup-mode-hint">' + (state.backupImportMode === "merge" ? "目前模式：<strong>合併進度</strong>（保留兩邊較高熟練度、高分與所有已通關印章，適合手機／電腦同步）。" : "目前模式：<strong>覆蓋還原</strong>（以匯入的備份完全取代目前裝置的紀錄與印章）。") + '</p>';
+    if (state.backupPasteOpen) {
+      html += '  <div class="backup-paste-box">';
+      html += '    <textarea id="kana-backup-paste-input" class="backup-textarea" rows="5" placeholder="請在此貼上先前複製的 JSON 備份內容…"></textarea>';
+      html += '    <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:8px;">';
+      html += '      <button type="button" class="btn btn-sm" data-action="toggle-paste-import">取消</button>';
+      html += '      <button type="button" class="btn btn-primary btn-sm" data-action="apply-paste-import">確認匯入</button>';
+      html += '    </div>';
+      html += '  </div>';
+    }
+    if (state.backupNotice) {
+      html += '  <div class="quiz-feedback ' + (state.backupNotice.ok ? "ok" : "ng") + '">' + esc(state.backupNotice.msg) + '</div>';
+    }
+    html += '</section>';
+
     rootEl.innerHTML = html;
+  }
+
+  function formatBackupFilename() {
+    var d = new Date();
+    var pad = function (n) { return n < 10 ? "0" + n : String(n); };
+    return "jp-kana-dojo-backup-" + d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()) + "-" + pad(d.getHours()) + pad(d.getMinutes()) + ".json";
+  }
+
+  function applyBackupImport(rawText) {
+    if (!rawText || !String(rawText).trim()) {
+      state.backupNotice = { ok: false, msg: "備份內容為空，請選擇 JSON 檔或貼上備份碼。" };
+      AUDIO.sfxWrong();
+      renderRecord();
+      return;
+    }
+    if (state.backupImportMode === "replace") {
+      if (!window.confirm("確定要以這份備份「覆蓋」目前裝置的所有熟練度、印章與統計紀錄嗎？")) {
+        return;
+      }
+    }
+    var res = STORE.importBackup(rawText, state.backupImportMode);
+    if (!res.ok) {
+      state.backupNotice = { ok: false, msg: res.error || "匯入失敗，請確認檔案格式。" };
+      AUDIO.sfxWrong();
+      renderRecord();
+      return;
+    }
+    var s = res.summary;
+    var modeLabel = res.mode === "replace" ? "已覆蓋還原" : "已合併匯入";
+    state.backupPasteOpen = false;
+    state.backupNotice = {
+      ok: true,
+      msg: modeLabel + "！目前清音精通 " + s.mastered + " 字、道場印章 " + s.clearedRowCount + "/20 枚（平 " + s.clearedHiraCount + "＋片 " + s.clearedKataCount + "）、累計答題 " + s.totalAnswered + " 題。"
+    };
+    AUDIO.sfxStamp();
+    renderRecord();
+  }
+
+  function handleRootChange(e) {
+    var input = e.target;
+    if (!input || input.id !== "kana-backup-file-input") return;
+    var file = input.files && input.files[0];
+    if (!file) return;
+    if (file.size > 1024 * 1024) {
+      state.backupNotice = { ok: false, msg: "檔案過大（超過 1 MB），請確認是否選錯檔案。" };
+      AUDIO.sfxWrong();
+      renderRecord();
+      return;
+    }
+    var reader = new FileReader();
+    reader.onload = function () {
+      applyBackupImport(String(reader.result || ""));
+    };
+    reader.onerror = function () {
+      state.backupNotice = { ok: false, msg: "讀取檔案失敗，請改用「貼上備份碼匯入」試試看。" };
+      AUDIO.sfxWrong();
+      renderRecord();
+    };
+    reader.readAsText(file, "utf-8");
   }
 
   /* ========================================================================
@@ -2006,10 +2098,91 @@
       return;
     }
 
+    // Backup & Restore controls
+    if (target.hasAttribute("data-backup-mode")) {
+      state.backupImportMode = target.getAttribute("data-backup-mode") === "replace" ? "replace" : "merge";
+      AUDIO.sfxClick();
+      renderRecord();
+      return;
+    }
+    if (target.getAttribute("data-action") === "export-backup") {
+      try {
+        var backupObj = STORE.exportBackup();
+        var jsonStr = JSON.stringify(backupObj, null, 2);
+        var filename = formatBackupFilename();
+        var blob = new Blob([jsonStr], { type: "application/json;charset=utf-8" });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+        state.backupNotice = { ok: true, msg: "已匯出備份檔：" + filename };
+        AUDIO.sfxCorrect(1);
+      } catch (_e) {
+        state.backupNotice = { ok: false, msg: "無法自動下載檔案，請改用「複製備份碼」保存。" };
+        AUDIO.sfxWrong();
+      }
+      renderRecord();
+      return;
+    }
+    if (target.getAttribute("data-action") === "copy-backup") {
+      var copyStr = JSON.stringify(STORE.exportBackup());
+      var onCopied = function () {
+        state.backupNotice = { ok: true, msg: "已複製 JSON 備份碼到剪貼簿！可貼到 LINE／記事本傳給另一台裝置。" };
+        AUDIO.sfxCorrect(1);
+        renderRecord();
+      };
+      var fallbackCopy = function () {
+        try {
+          var ta = document.createElement("textarea");
+          ta.value = copyStr;
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          var ok = document.execCommand("copy");
+          document.body.removeChild(ta);
+          if (ok) { onCopied(); return; }
+        } catch (_e) {}
+        state.backupNotice = { ok: false, msg: "瀏覽器不允許自動複製，請改用「匯出 JSON 檔」。" };
+        AUDIO.sfxWrong();
+        renderRecord();
+      };
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+        navigator.clipboard.writeText(copyStr).then(onCopied).catch(fallbackCopy);
+      } else {
+        fallbackCopy();
+      }
+      return;
+    }
+    if (target.getAttribute("data-action") === "trigger-import-file") {
+      var fileInput = document.getElementById("kana-backup-file-input");
+      if (fileInput) {
+        fileInput.value = "";
+        fileInput.click();
+      }
+      return;
+    }
+    if (target.getAttribute("data-action") === "toggle-paste-import") {
+      state.backupPasteOpen = !state.backupPasteOpen;
+      AUDIO.sfxClick();
+      renderRecord();
+      return;
+    }
+    if (target.getAttribute("data-action") === "apply-paste-import") {
+      var pasteEl = document.getElementById("kana-backup-paste-input");
+      applyBackupImport(pasteEl ? pasteEl.value : "");
+      return;
+    }
+
     // Reset progress
     if (target.getAttribute("data-action") === "reset-progress") {
       if (window.confirm("確定要清除所有五十音道場的印章與學習紀錄嗎？")) {
         STORE.resetProgress();
+        state.backupNotice = null;
         renderRecord();
       }
     }
@@ -2025,6 +2198,8 @@
 
     rootEl.removeEventListener("click", handleRootClick);
     rootEl.addEventListener("click", handleRootClick);
+    rootEl.removeEventListener("change", handleRootChange);
+    rootEl.addEventListener("change", handleRootChange);
 
     if (modalBackdrop && !modalBackdrop._kanaBound) {
       modalBackdrop._kanaBound = true;
