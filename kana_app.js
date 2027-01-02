@@ -114,6 +114,7 @@
   function setTab(tab) {
     clearBlitzTimer();
     clearAutoTimer();
+    AUDIO.stop();
     state.tab = tab;
     state.activeDojo = null;
     state.activeGame = null;
@@ -726,6 +727,7 @@
       d.stage = "mid";
       d.currentTask = null;
       d.feedback = null;
+      AUDIO.stop();
       AUDIO.sfxStamp();
       renderDojoLesson();
       return;
@@ -752,6 +754,7 @@
       d.currentTask = null;
       d.feedback = null;
       STORE.markRowCleared(d.row.id, d.script);
+      AUDIO.stop();
       AUDIO.sfxStamp();
       renderDojoLesson();
       return;
@@ -1627,6 +1630,7 @@
     }
     if (target.getAttribute("data-action") === "exit-dojo") {
       clearAutoTimer();
+      AUDIO.stop();
       state.activeDojo = null;
       renderDojo();
       return;
@@ -1692,6 +1696,7 @@
       var wPicked = target.getAttribute("data-dojo-word-pick");
       var wTarget = dw.currentTask.word;
       var wOk = wPicked === wTarget.jp;
+      AUDIO.stop();
       if (wOk) {
         dw.combo += 1;
         if (dw.combo > dw.maxCombo) dw.maxCombo = dw.combo;
@@ -1713,7 +1718,7 @@
       if (wOk) {
         scheduleAuto(function () {
           if (state.activeDojo === dw && dw.stage === "word_drill") advanceDojoWord(dw);
-        }, 200);
+        }, 320);
       }
       return;
     }
@@ -1726,16 +1731,15 @@
       if (!tile || tile.used || d4.built.length >= word.chars.length) return;
       tile.used = true;
       d4.built.push(tile);
-      AUDIO.sfxClick();
       if (d4.built.length === word.chars.length) {
         var attempt = d4.built.map(function (t) { return t.ch; }).join("");
         var isOk = attempt === word.jp;
+        AUDIO.stop();
         if (isOk) {
           d4.combo += 1;
           if (d4.combo > d4.maxCombo) d4.maxCombo = d4.combo;
           if (!d4.currentTask.isRetry) d4.wordDone += 1;
           AUDIO.sfxCorrect(d4.combo);
-          AUDIO.speak(word.jp);
           d4.feedback = { ok: true, msg: "太棒了！拼出「" + word.jp + "」＝ " + word.zh };
         } else {
           d4.combo = 0;
@@ -1748,10 +1752,11 @@
         if (isOk) {
           scheduleAuto(function () {
             if (state.activeDojo === d4 && d4.stage === "word_drill") advanceDojoWord(d4);
-          }, 340);
+          }, 380);
         }
         return;
       }
+      AUDIO.sfxClick();
       renderDojoLesson();
       return;
     }
@@ -1785,6 +1790,7 @@
     if (target.getAttribute("data-action") === "exit-game") {
       clearBlitzTimer();
       clearAutoTimer();
+      AUDIO.stop();
       state.activeGame = null;
       renderArena();
       return;
@@ -1930,14 +1936,13 @@
       if (!pTile || pTile.used || pg.built.length >= pWord.chars.length) return;
       pTile.used = true;
       pg.built.push(pTile);
-      AUDIO.sfxClick();
       if (pg.built.length === pWord.chars.length) {
         var pAttempt = pg.built.map(function (t) { return t.ch; }).join("");
         var pOk = pAttempt === pWord.jp;
+        AUDIO.stop();
         if (pOk) {
           pg.correct += 1;
           AUDIO.sfxCorrect(pg.correct);
-          AUDIO.speak(pWord.jp);
           pg.feedback = { ok: true, msg: "正確！「" + pWord.jp + "」＝ " + pWord.zh };
         } else {
           AUDIO.sfxWrong();
@@ -1947,10 +1952,11 @@
         if (pOk) {
           scheduleAuto(function () {
             if (state.activeGame === pg) advancePuzzleGame(pg);
-          }, 540);
+          }, 380);
         }
         return;
       }
+      AUDIO.sfxClick();
       renderPuzzleGame();
       return;
     }

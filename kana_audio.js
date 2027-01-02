@@ -86,6 +86,7 @@
   function stopPlayback() {
     if (activeAudio) {
       try {
+        activeAudio.muted = true;
         activeAudio.pause();
         activeAudio.currentTime = 0;
       } catch (_e) {}
@@ -149,6 +150,7 @@
           el.preload = "auto";
           audioCache[url] = el;
         }
+        el.muted = false;
         el.currentTime = 0;
         el.playbackRate = rate;
         if ("preservesPitch" in el) el.preservesPitch = true;
