@@ -237,7 +237,7 @@ async def build_voice(voice_key: str, force: bool, concurrency: int) -> None:
             available_voices.append({"id": vk, "label": VOICE_LABELS[vk]})
 
     all_texts = kana_list + word_list
-    kana_aliases = {"ぢ": "じ", "づ": "ず"}
+    kana_aliases = {"ぢ": "じ", "づ": "ず", "を": "お"}
     files_map = {t: make_filename(kana_aliases.get(t, t)) for t in all_texts}
     manifest = {
         "defaultVoice": "nanami" if any(v["id"] == "nanami" for v in available_voices) else available_voices[0]["id"],
