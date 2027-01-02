@@ -667,10 +667,26 @@ button {
   color: var(--ink);
 }
 
+.modal-big-char.is-youon {
+  font-size: 46px;
+}
+
 .modal-alt-char {
   font-family: var(--font-serif);
   font-size: 36px;
   color: var(--ink-muted);
+}
+
+.modal-alt-char.is-youon {
+  font-size: 28px;
+}
+
+.modal-dojo-cta {
+  background: var(--washi-bg);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  padding: 12px 14px;
+  text-align: center;
 }
 
 .modal-romaji-pill {
@@ -1463,6 +1479,16 @@ button {
   font-family: var(--font-serif);
   font-size: 20px;
   color: var(--ink-muted);
+}
+
+.stamp-circle.is-youon {
+  font-size: 14px;
+  letter-spacing: -0.04em;
+}
+
+.dojo-kana-preview.is-youon {
+  font-size: 17px;
+  letter-spacing: 0.02em;
 }
 
 .stamp-slot.is-stamped .stamp-circle {

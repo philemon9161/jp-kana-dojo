@@ -550,43 +550,114 @@
     }
   ];
 
-  // Dakuon & Handakuon (濁音・半濁音)
+  // 8 Extra Dojo Tracks: 5 Dakuon/Handakuon + 3 Grouped Youon (each supports Hiragana & Katakana)
+  var EXTRA_ROWS = [
+    { id: "ga", label: "が行", kataLabel: "ガ行", sub: "g + 母音（か行＋゛）", badge: "が", kataBadge: "ガ", category: "dakuon", color: "indigo", tip: "か行加上濁點「゛」變成聲帶震動的 g 音。" },
+    { id: "za", label: "ざ行", kataLabel: "ザ行", sub: "z + 母音（さ行＋゛）", badge: "ざ", kataBadge: "ザ", category: "dakuon", color: "indigo", tip: "さ行加上濁點「゛」，注意「じ (ji)」接近「基」的濁音。" },
+    { id: "da", label: "だ行", kataLabel: "ダ行", sub: "d + 母音（た行＋゛）", badge: "だ", kataBadge: "ダ", category: "dakuon", color: "indigo", tip: "た行加上濁點「゛」，其中「ぢ＝じ」「づ＝ず」現代讀音相同，僅少數連濁詞使用。" },
+    { id: "ba", label: "ば行", kataLabel: "バ行", sub: "b + 母音（は行＋゛）", badge: "ば", kataBadge: "バ", category: "dakuon", color: "indigo", tip: "は行加上濁點「゛」變成雙唇濁音 b。" },
+    { id: "pa", label: "ぱ行", kataLabel: "パ行", sub: "p + 母音（は行＋゜半濁音）", badge: "ぱ", kataBadge: "パ", category: "dakuon", color: "indigo", tip: "は行加上半濁點「゜」變成清脆的爆破音 p，外來語與擬聲詞超高頻。" },
+    { id: "youon1", label: "拗音・上", kataLabel: "拗音・上", sub: "きゃ・しゃ・ちゃ（9 字高頻拗音）", badge: "きゃ", kataBadge: "キャ", category: "youon", color: "indigo", tip: "い段大字＋小寫「ゃ・ゅ・ょ」合念成 1 拍，是最常出現的拗音組合。" },
+    { id: "youon2", label: "拗音・中", kataLabel: "拗音・中", sub: "にゃ・ひゃ・みゃ・りゃ（12 字生活拗音）", badge: "にゃ", kataBadge: "ニャ", category: "youon", color: "indigo", tip: "發音連貫滑過成 1 拍，注意小寫「ゃ・ゅ・ょ」不要寫成大字。" },
+    { id: "youon3", label: "拗音・下", kataLabel: "拗音・下", sub: "ぎゃ・じゃ・びゃ・ぴゃ（12 字濁／半濁拗音）", badge: "ぎゃ", kataBadge: "ギャ", category: "youon", color: "indigo", tip: "濁音與半濁音的拗音，包含牛乳、醫院、果汁等超高頻日常詞彙。" }
+  ];
+
+  // Dakuon & Handakuon (濁音・半濁音 25 字)
   var DAKUON = [
-    { row: "が行", items: [
-      { hira: "が", kata: "ガ", romaji: "ga" }, { hira: "ぎ", kata: "ギ", romaji: "gi" },
-      { hira: "ぐ", kata: "グ", romaji: "gu" }, { hira: "げ", kata: "ゲ", romaji: "ge" }, { hira: "ご", kata: "ゴ", romaji: "go" }
+    { row: "が行", rowId: "ga", items: [
+      { id: "ga", row: "ga", category: "dakuon", hira: "が", kata: "ガ", romaji: "ga", baseRule: "か + ゛ → が", zhHint: "聲帶震動的 ga（接近台語「我」的起音），在字中常帶輕微鼻濁音。", words: [{ jp: "がっこう", kanji: "学校", zh: "學校", romaji: "gakkou" }, { jp: "ガス", kanji: "", zh: "瓦斯／氣體", romaji: "gasu" }] },
+      { id: "gi", row: "ga", category: "dakuon", hira: "ぎ", kata: "ギ", romaji: "gi", baseRule: "き + ゛ → ぎ", zhHint: "聲帶震動的 gi，舌根輕貼軟顎發音。", words: [{ jp: "ぎんこう", kanji: "銀行", zh: "銀行", romaji: "ginkou" }, { jp: "ギター", kanji: "", zh: "吉他", romaji: "gitaa" }] },
+      { id: "gu", row: "ga", category: "dakuon", hira: "ぐ", kata: "グ", romaji: "gu", baseRule: "く + ゛ → ぐ", zhHint: "g + 不嘟嘴的 u，輕短有力。", words: [{ jp: "ぐあい", kanji: "具合", zh: "身體狀況／情形", romaji: "guai" }, { jp: "グラス", kanji: "", zh: "玻璃杯", romaji: "gurasu" }] },
+      { id: "ge", row: "ga", category: "dakuon", hira: "げ", kata: "ゲ", romaji: "ge", baseRule: "け + ゛ → げ", zhHint: "g + e，類似英文 get 的起音。", words: [{ jp: "げんき", kanji: "元気", zh: "有精神／健康", romaji: "genki" }, { jp: "ゲーム", kanji: "", zh: "遊戲", romaji: "geemu" }] },
+      { id: "go", row: "ga", category: "dakuon", hira: "ご", kata: "ゴ", romaji: "go", baseRule: "こ + ゛ → ご", zhHint: "g + o，短促清脆，日文數字 5 就是 ご。", words: [{ jp: "ごはん", kanji: "ご飯", zh: "白飯／餐點", romaji: "gohan" }, { jp: "ゴルフ", kanji: "", zh: "高爾夫球", romaji: "gorufu" }] }
     ]},
-    { row: "ざ行", items: [
-      { hira: "ざ", kata: "ザ", romaji: "za" }, { hira: "じ", kata: "ジ", romaji: "ji" },
-      { hira: "ず", kata: "ズ", romaji: "zu" }, { hira: "ぜ", kata: "ゼ", romaji: "ze" }, { hira: "ぞ", kata: "ゾ", romaji: "zo" }
+    { row: "ざ行", rowId: "za", items: [
+      { id: "za", row: "za", category: "dakuon", hira: "ざ", kata: "ザ", romaji: "za", baseRule: "さ + ゛ → ざ", zhHint: "z + a，舌尖靠近齒齦並讓聲帶震動。", words: [{ jp: "ざっし", kanji: "雑誌", zh: "雜誌", romaji: "zasshi" }, { jp: "デザート", kanji: "", zh: "甜點", romaji: "dezaato" }] },
+      { id: "ji", row: "za", category: "dakuon", hira: "じ", kata: "ジ", romaji: "ji", baseRule: "し + ゛ → じ", zhHint: "念 ji（接近英文 jeans 的起音），現代日文 95% 的 ji 音都寫「じ」。", words: [{ jp: "じかん", kanji: "時間", zh: "時間", romaji: "jikan" }, { jp: "ジーンズ", kanji: "", zh: "牛仔褲", romaji: "jiinzu" }] },
+      { id: "zu", row: "za", category: "dakuon", hira: "ず", kata: "ズ", romaji: "zu", baseRule: "す + ゛ → ず", zhHint: "z + 不嘟嘴的 u，現代日文絕大多數 zu 音都寫「ず」。", words: [{ jp: "ちず", kanji: "地図", zh: "地圖", romaji: "chizu" }, { jp: "ズボン", kanji: "", zh: "長褲", romaji: "zubon" }] },
+      { id: "ze", row: "za", category: "dakuon", hira: "ぜ", kata: "ゼ", romaji: "ze", baseRule: "せ + ゛ → ぜ", zhHint: "z + e，類似英文 zero 的前半音。", words: [{ jp: "かぜ", kanji: "風／風邪", zh: "風／感冒", romaji: "kaze" }, { jp: "ゼロ", kanji: "", zh: "零", romaji: "zero" }] },
+      { id: "zo", row: "za", category: "dakuon", hira: "ぞ", kata: "ゾ", romaji: "zo", baseRule: "そ + ゛ → ぞ", zhHint: "z + o，聲帶震動滑出 o 音。", words: [{ jp: "かぞく", kanji: "家族", zh: "家人", romaji: "kazoku" }, { jp: "リゾート", kanji: "", zh: "度假村", romaji: "rizooto" }] }
     ]},
-    { row: "だ行", items: [
-      { hira: "だ", kata: "ダ", romaji: "da" }, { hira: "ぢ", kata: "ヂ", romaji: "ji" },
-      { hira: "づ", kata: "ヅ", romaji: "zu" }, { hira: "で", kata: "デ", romaji: "de" }, { hira: "ど", kata: "ド", romaji: "do" }
+    { row: "だ行", rowId: "da", items: [
+      { id: "da", row: "da", category: "dakuon", hira: "だ", kata: "ダ", romaji: "da", baseRule: "た + ゛ → だ", zhHint: "聲帶震動的 da，類似台語「踏」的起音。", words: [{ jp: "だいがく", kanji: "大学", zh: "大學", romaji: "daigaku" }, { jp: "ダンス", kanji: "", zh: "跳舞", romaji: "dansu" }] },
+      { id: "dji", row: "da", category: "dakuon", hira: "ぢ", kata: "ヂ", romaji: "ji", baseRule: "ち + ゛ → ぢ（同音 じ）", zhHint: "現代發音與「じ (ji)」完全相同！只出現在少數連濁詞（如「鼻血 はなぢ」）。", words: [{ jp: "はなぢ", kanji: "鼻血", zh: "流鼻血", romaji: "hanaji" }, { jp: "ちぢむ", kanji: "縮む", zh: "縮水／縮小", romaji: "chijimu" }] },
+      { id: "dzu", row: "da", category: "dakuon", hira: "づ", kata: "ヅ", romaji: "zu", baseRule: "つ + ゛ → づ（同音 ず）", zhHint: "現代發音與「ず (zu)」完全相同！多見於複合連濁詞（如「続く つづく」）。", words: [{ jp: "つづく", kanji: "続く", zh: "持續／接續", romaji: "tsuzuku" }, { jp: "みかづき", kanji: "三日月", zh: "新月／眉月", romaji: "mikazuki" }] },
+      { id: "de", row: "da", category: "dakuon", hira: "で", kata: "デ", romaji: "de", baseRule: "て + ゛ → で", zhHint: "d + e，非常高頻的文法助詞與單字音。", words: [{ jp: "でんしゃ", kanji: "電車", zh: "電車", romaji: "densha" }, { jp: "デパート", kanji: "", zh: "百貨公司", romaji: "depaato" }] },
+      { id: "do", row: "da", category: "dakuon", hira: "ど", kata: "ド", romaji: "do", baseRule: "と + ゛ → ど", zhHint: "d + o，類似短促的 do。", words: [{ jp: "まど", kanji: "窓", zh: "窗戶", romaji: "mado" }, { jp: "ドア", kanji: "", zh: "門", romaji: "doa" }] }
     ]},
-    { row: "ば行", items: [
-      { hira: "ば", kata: "バ", romaji: "ba" }, { hira: "び", kata: "ビ", romaji: "bi" },
-      { hira: "ぶ", kata: "ブ", romaji: "bu" }, { hira: "べ", kata: "ベ", romaji: "be" }, { hira: "ぼ", kata: "ボ", romaji: "bo" }
+    { row: "ば行", rowId: "ba", items: [
+      { id: "ba", row: "ba", category: "dakuon", hira: "ば", kata: "バ", romaji: "ba", baseRule: "は + ゛ → ば", zhHint: "雙唇閉合再送出的濁音 ba。", words: [{ jp: "かばん", kanji: "鞄", zh: "包包／書包", romaji: "kaban" }, { jp: "バス", kanji: "", zh: "公車／巴士", romaji: "basu" }] },
+      { id: "bi", row: "ba", category: "dakuon", hira: "び", kata: "ビ", romaji: "bi", baseRule: "ひ + ゛ → び", zhHint: "b + i，短促清晰。", words: [{ jp: "えび", kanji: "海老", zh: "蝦子", romaji: "ebi" }, { jp: "ビール", kanji: "", zh: "啤酒", romaji: "biiru" }] },
+      { id: "bu", row: "ba", category: "dakuon", hira: "ぶ", kata: "ブ", romaji: "bu", baseRule: "ふ + ゛ → ぶ", zhHint: "b + 不嘟嘴的 u。", words: [{ jp: "ぶた", kanji: "豚", zh: "豬", romaji: "buta" }, { jp: "ブーツ", kanji: "", zh: "靴子", romaji: "buutsu" }] },
+      { id: "be", row: "ba", category: "dakuon", hira: "べ", kata: "ベ", romaji: "be", baseRule: "へ + ゛ → べ", zhHint: "b + e，類似英文 bed 的起音。", words: [{ jp: "べんとう", kanji: "弁当", zh: "便當", romaji: "bentou" }, { jp: "ベッド", kanji: "", zh: "床", romaji: "beddo" }] },
+      { id: "bo", row: "ba", category: "dakuon", hira: "ぼ", kata: "ボ", romaji: "bo", baseRule: "ほ + ゛ → ぼ", zhHint: "b + o，短促飽滿。", words: [{ jp: "ぼうし", kanji: "帽子", zh: "帽子", romaji: "boushi" }, { jp: "ボタン", kanji: "", zh: "按鈕／鈕扣", romaji: "botan" }] }
     ]},
-    { row: "ぱ行（半濁音）", items: [
-      { hira: "ぱ", kata: "パ", romaji: "pa" }, { hira: "ぴ", kata: "ピ", romaji: "pi" },
-      { hira: "ぷ", kata: "プ", romaji: "pu" }, { hira: "ぺ", kata: "ペ", romaji: "pe" }, { hira: "ぽ", kata: "ポ", romaji: "po" }
+    { row: "ぱ行（半濁音）", rowId: "pa", items: [
+      { id: "pa", row: "pa", category: "dakuon", hira: "ぱ", kata: "パ", romaji: "pa", baseRule: "は + ゜ → ぱ", zhHint: "清脆的爆破音 pa（類似「怕」），字中氣音略輕。", words: [{ jp: "ぱちぱち", kanji: "", zh: "拍手聲／劈啪聲", romaji: "pachipachi" }, { jp: "パン", kanji: "", zh: "麵包", romaji: "pan" }] },
+      { id: "pi", row: "pa", category: "dakuon", hira: "ぴ", kata: "ピ", romaji: "pi", baseRule: "ひ + ゜ → ぴ", zhHint: "清脆的 pi，常見於擬態詞與外來語。", words: [{ jp: "ぴかぴか", kanji: "", zh: "閃閃發亮", romaji: "pikapika" }, { jp: "ピザ", kanji: "", zh: "披薩", romaji: "piza" }] },
+      { id: "pu", row: "pa", category: "dakuon", hira: "ぷ", kata: "プ", romaji: "pu", baseRule: "ふ + ゜ → ぷ", zhHint: "p + 不嘟嘴的 u。", words: [{ jp: "てんぷら", kanji: "天ぷら", zh: "天婦羅", romaji: "tenpura" }, { jp: "プール", kanji: "", zh: "游泳池", romaji: "puuru" }] },
+      { id: "pe", row: "pa", category: "dakuon", hira: "ぺ", kata: "ペ", romaji: "pe", baseRule: "へ + ゜ → ぺ", zhHint: "p + e，類似英文 pen 的起音。", words: [{ jp: "ぺこぺこ", kanji: "", zh: "肚子餓扁扁", romaji: "pekopeko" }, { jp: "ペン", kanji: "", zh: "筆", romaji: "pen" }] },
+      { id: "po", row: "pa", category: "dakuon", hira: "ぽ", kata: "ポ", romaji: "po", baseRule: "ほ + ゜ → ぽ", zhHint: "p + o，短促清脆。", words: [{ jp: "さんぽ", kanji: "散歩", zh: "散步", romaji: "sanpo" }, { jp: "ポケット", kanji: "", zh: "口袋", romaji: "poketto" }] }
     ]}
   ];
 
-  // Youon (拗音)
+  // Youon (拗音 33 字)
   var YOUON = [
-    { row: "き", items: [{ hira: "きゃ", kata: "キャ", romaji: "kya" }, { hira: "きゅ", kata: "キュ", romaji: "kyu" }, { hira: "きょ", kata: "キョ", romaji: "kyo" }] },
-    { row: "し", items: [{ hira: "しゃ", kata: "シャ", romaji: "sha" }, { hira: "しゅ", kata: "シュ", romaji: "shu" }, { hira: "しょ", kata: "ショ", romaji: "sho" }] },
-    { row: "ち", items: [{ hira: "ちゃ", kata: "チャ", romaji: "cha" }, { hira: "ちゅ", kata: "チュ", romaji: "chu" }, { hira: "ちょ", kata: "チョ", romaji: "cho" }] },
-    { row: "に", items: [{ hira: "にゃ", kata: "ニャ", romaji: "nya" }, { hira: "にゅ", kata: "ニュ", romaji: "nyu" }, { hira: "にょ", kata: "ニョ", romaji: "nyo" }] },
-    { row: "ひ", items: [{ hira: "ひゃ", kata: "ヒャ", romaji: "hya" }, { hira: "ひゅ", kata: "ヒュ", romaji: "hyu" }, { hira: "ひょ", kata: "ヒョ", romaji: "hyo" }] },
-    { row: "み", items: [{ hira: "みゃ", kata: "ミャ", romaji: "mya" }, { hira: "みゅ", kata: "ミュ", romaji: "myu" }, { hira: "みょ", kata: "ミョ", romaji: "myo" }] },
-    { row: "り", items: [{ hira: "りゃ", kata: "リャ", romaji: "rya" }, { hira: "りゅ", kata: "リュ", romaji: "ryu" }, { hira: "りょ", kata: "リョ", romaji: "ryo" }] },
-    { row: "ぎ", items: [{ hira: "ぎゃ", kata: "ギャ", romaji: "gya" }, { hira: "ぎゅ", kata: "ギュ", romaji: "gyu" }, { hira: "ぎょ", kata: "ギョ", romaji: "gyo" }] },
-    { row: "じ", items: [{ hira: "じゃ", kata: "ジャ", romaji: "ja" }, { hira: "じゅ", kata: "ジュ", romaji: "ju" }, { hira: "じょ", kata: "ジョ", romaji: "jo" }] },
-    { row: "び", items: [{ hira: "びゃ", kata: "ビャ", romaji: "bya" }, { hira: "びゅ", kata: "ビュ", romaji: "byu" }, { hira: "びょ", kata: "ビョ", romaji: "byo" }] },
-    { row: "ぴ", items: [{ hira: "ぴゃ", kata: "ピャ", romaji: "pya" }, { hira: "ぴゅ", kata: "ピュ", romaji: "pyu" }, { hira: "ぴょ", kata: "ピョ", romaji: "pyo" }] }
+    { row: "き", rowId: "youon1", items: [
+      { id: "kya", row: "youon1", category: "youon", hira: "きゃ", kata: "キャ", romaji: "kya", baseRule: "き + ゃ → きゃ（1 拍）", zhHint: "き 與小寫 ゃ 連成 1 拍快速滑出 kya，不要念成兩拍 ki-ya。", words: [{ jp: "きゃく", kanji: "客", zh: "客人", romaji: "kyaku" }, { jp: "キャンプ", kanji: "", zh: "露營", romaji: "kyanpu" }] },
+      { id: "kyu", row: "youon1", category: "youon", hira: "きゅ", kata: "キュ", romaji: "kyu", baseRule: "き + ゅ → きゅ（1 拍）", zhHint: "き 與小寫 ゅ 合念 1 拍 kyu。", words: [{ jp: "きゅうり", kanji: "胡瓜", zh: "小黃瓜", romaji: "kyuuri" }, { jp: "キュート", kanji: "", zh: "可愛的", romaji: "kyuuto" }] },
+      { id: "kyo", row: "youon1", category: "youon", hira: "きょ", kata: "キョ", romaji: "kyo", baseRule: "き + ょ → きょ（1 拍）", zhHint: "き 與小寫 ょ 合念 1 拍 kyo。", words: [{ jp: "きょう", kanji: "今日", zh: "今天", romaji: "kyou" }, { jp: "きょうと", kanji: "京都", zh: "京都", romaji: "kyouto" }] }
+    ]},
+    { row: "し", rowId: "youon1", items: [
+      { id: "sha", row: "youon1", category: "youon", hira: "しゃ", kata: "シャ", romaji: "sha", baseRule: "し + ゃ → しゃ（1 拍）", zhHint: "接近「蝦」的輕音 sha，不要捲舌。", words: [{ jp: "しゃしん", kanji: "写真", zh: "照片", romaji: "shashin" }, { jp: "シャツ", kanji: "", zh: "襯衫", romaji: "shatsu" }] },
+      { id: "shu", row: "youon1", category: "youon", hira: "しゅ", kata: "シュ", romaji: "shu", baseRule: "し + ゅ → しゅ（1 拍）", zhHint: "接近輕促的「修」但嘴唇不嘟起。", words: [{ jp: "しゅくだい", kanji: "宿題", zh: "作業", romaji: "shukudai" }, { jp: "シュガー", kanji: "", zh: "砂糖", romaji: "shugaa" }] },
+      { id: "sho", row: "youon1", category: "youon", hira: "しょ", kata: "ショ", romaji: "sho", baseRule: "し + ょ → しょ（1 拍）", zhHint: "接近「休」偏 o 的短音 sho。", words: [{ jp: "しょうゆ", kanji: "醤油", zh: "醬油", romaji: "shouyu" }, { jp: "ショップ", kanji: "", zh: "商店", romaji: "shoppu" }] }
+    ]},
+    { row: "ち", rowId: "youon1", items: [
+      { id: "cha", row: "youon1", category: "youon", hira: "ちゃ", kata: "チャ", romaji: "cha", baseRule: "ち + ゃ → ちゃ（1 拍）", zhHint: "接近「恰」但不捲舌，合念 1 拍。", words: [{ jp: "おちゃ", kanji: "お茶", zh: "茶", romaji: "ocha" }, { jp: "チャンス", kanji: "", zh: "機會", romaji: "chansu" }] },
+      { id: "chu", row: "youon1", category: "youon", hira: "ちゅ", kata: "チュ", romaji: "chu", baseRule: "ち + ゅ → ちゅ（1 拍）", zhHint: "接近「秋」的不嘟嘴短音 chu。", words: [{ jp: "ちゅうい", kanji: "注意", zh: "注意／小心", romaji: "chuui" }, { jp: "チューブ", kanji: "", zh: "軟管／管子", romaji: "chuubu" }] },
+      { id: "cho", row: "youon1", category: "youon", hira: "ちょ", kata: "チョ", romaji: "cho", baseRule: "ち + ょ → ちょ（1 拍）", zhHint: "ち 與小寫 ょ 合念 1 拍 cho。", words: [{ jp: "ちょっと", kanji: "", zh: "稍微／等一下", romaji: "chotto" }, { jp: "チョコ", kanji: "", zh: "巧克力", romaji: "choko" }] }
+    ]},
+    { row: "に", rowId: "youon2", items: [
+      { id: "nya", row: "youon2", category: "youon", hira: "にゃ", kata: "ニャ", romaji: "nya", baseRule: "に + ゃ → にゃ（1 拍）", zhHint: "像小貓叫聲「喵 (nya)」，合念 1 拍。", words: [{ jp: "にゃんこ", kanji: "", zh: "小貓咪", romaji: "nyanko" }, { jp: "こんにゃく", kanji: "蒟蒻", zh: "蒟蒻", romaji: "konnyaku" }] },
+      { id: "nyu", row: "youon2", category: "youon", hira: "にゅ", kata: "ニュ", romaji: "nyu", baseRule: "に + ゅ → にゅ（1 拍）", zhHint: "に 與小寫 ゅ 合念 1 拍 nyu。", words: [{ jp: "ぎゅうにゅう", kanji: "牛乳", zh: "鮮奶", romaji: "gyuunyuu" }, { jp: "ニュース", kanji: "", zh: "新聞", romaji: "nyuusu" }] },
+      { id: "nyo", row: "youon2", category: "youon", hira: "にょ", kata: "ニョ", romaji: "nyo", baseRule: "に + ょ → にょ（1 拍）", zhHint: "に 與小寫 ょ 合念 1 拍 nyo。", words: [{ jp: "にょろにょろ", kanji: "", zh: "扭來扭去（擬態詞）", romaji: "nyoronyoro" }] }
+    ]},
+    { row: "ひ", rowId: "youon2", items: [
+      { id: "hya", row: "youon2", category: "youon", hira: "ひゃ", kata: "ヒャ", romaji: "hya", baseRule: "ひ + ゃ → ひゃ（1 拍）", zhHint: "ひ 與小寫 ゃ 快速滑出 1 拍 hya。", words: [{ jp: "ひゃく", kanji: "百", zh: "一百", romaji: "hyaku" }] },
+      { id: "hyu", row: "youon2", category: "youon", hira: "ひゅ", kata: "ヒュ", romaji: "hyu", baseRule: "ひ + ゅ → ひゅ（1 拍）", zhHint: "ひ 與小寫 ゅ 合念 1 拍 hyu（像風吹過的聲音）。", words: [{ jp: "ひゅうひゅう", kanji: "", zh: "呼呼風聲", romaji: "hyuuhyuu" }, { jp: "ヒューズ", kanji: "", zh: "保險絲", romaji: "hyuuzu" }] },
+      { id: "hyo", row: "youon2", category: "youon", hira: "ひょ", kata: "ヒョ", romaji: "hyo", baseRule: "ひ + ょ → ひょ（1 拍）", zhHint: "ひ 與小寫 ょ 合念 1 拍 hyo。", words: [{ jp: "ひょう", kanji: "表", zh: "表格", romaji: "hyou" }, { jp: "ひょうか", kanji: "評価", zh: "評價", romaji: "hyouka" }] }
+    ]},
+    { row: "み", rowId: "youon2", items: [
+      { id: "mya", row: "youon2", category: "youon", hira: "みゃ", kata: "ミャ", romaji: "mya", baseRule: "み + ゃ → みゃ（1 拍）", zhHint: "み 與小寫 ゃ 合念 1 拍 mya。", words: [{ jp: "みゃく", kanji: "脈", zh: "脈搏", romaji: "myaku" }] },
+      { id: "myu", row: "youon2", category: "youon", hira: "みゅ", kata: "ミュ", romaji: "myu", baseRule: "み + ゅ → みゅ（1 拍）", zhHint: "み 與小寫 ゅ 合念 1 拍 myu，外來語常用。", words: [{ jp: "ミュージック", kanji: "", zh: "音樂", romaji: "myuujikku" }, { jp: "ミュージアム", kanji: "", zh: "博物館", romaji: "myuujiamu" }] },
+      { id: "myo", row: "youon2", category: "youon", hira: "みょ", kata: "ミョ", romaji: "myo", baseRule: "み + ょ → みょ（1 拍）", zhHint: "み 與小寫 ょ 合念 1 拍 myo。", words: [{ jp: "みょうじ", kanji: "名字", zh: "姓氏", romaji: "myouji" }] }
+    ]},
+    { row: "り", rowId: "youon2", items: [
+      { id: "rya", row: "youon2", category: "youon", hira: "りゃ", kata: "リャ", romaji: "rya", baseRule: "り + ゃ → りゃ（1 拍）", zhHint: "舌尖輕彈滑出 rya，合念 1 拍。", words: [{ jp: "りゃくご", kanji: "略語", zh: "簡稱／縮寫", romaji: "ryakugo" }] },
+      { id: "ryu", row: "youon2", category: "youon", hira: "りゅ", kata: "リュ", romaji: "ryu", baseRule: "り + ゅ → りゅ（1 拍）", zhHint: "り 與小寫 ゅ 合念 1 拍 ryu。", words: [{ jp: "りゅうがく", kanji: "留学", zh: "留學", romaji: "ryuugaku" }, { jp: "リュック", kanji: "", zh: "後背包", romaji: "ryukku" }] },
+      { id: "ryo", row: "youon2", category: "youon", hira: "りょ", kata: "リョ", romaji: "ryo", baseRule: "り + ょ → りょ（1 拍）", zhHint: "り 與小寫 ょ 合念 1 拍 ryo，旅遊超高頻。", words: [{ jp: "りょこう", kanji: "旅行", zh: "旅行", romaji: "ryokou" }, { jp: "りょうり", kanji: "料理", zh: "料理／做菜", romaji: "ryouri" }] }
+    ]},
+    { row: "ぎ", rowId: "youon3", items: [
+      { id: "gya", row: "youon3", category: "youon", hira: "ぎゃ", kata: "ギャ", romaji: "gya", baseRule: "ぎ + ゃ → ぎゃ（1 拍）", zhHint: "濁音 ぎ 與小寫 ゃ 合念 1 拍 gya。", words: [{ jp: "ぎゃく", kanji: "逆", zh: "相反", romaji: "gyaku" }, { jp: "ギャグ", kanji: "", zh: "笑話／梗", romaji: "gyagu" }] },
+      { id: "gyu", row: "youon3", category: "youon", hira: "ぎゅ", kata: "ギュ", romaji: "gyu", baseRule: "ぎ + ゅ → ぎゅ（1 拍）", zhHint: "濁音 ぎ 與小寫 ゅ 合念 1 拍 gyu。", words: [{ jp: "ぎゅうにく", kanji: "牛肉", zh: "牛肉", romaji: "gyuuniku" }, { jp: "ぎゅうどん", kanji: "牛丼", zh: "牛丼／牛肉飯", romaji: "gyuudon" }] },
+      { id: "gyo", row: "youon3", category: "youon", hira: "ぎょ", kata: "ギョ", romaji: "gyo", baseRule: "ぎ + ょ → ぎょ（1 拍）", zhHint: "濁音 ぎ 與小寫 ょ 合念 1 拍 gyo。", words: [{ jp: "ぎょうざ", kanji: "餃子", zh: "煎餃／水餃", romaji: "gyouza" }, { jp: "ぎょうれつ", kanji: "行列", zh: "排隊人龍", romaji: "gyouretsu" }] }
+    ]},
+    { row: "じ", rowId: "youon3", items: [
+      { id: "ja", row: "youon3", category: "youon", hira: "じゃ", kata: "ジャ", romaji: "ja", baseRule: "じ + ゃ → じゃ（1 拍）", zhHint: "濁音 じ 與小寫 ゃ 合念 1 拍 ja。", words: [{ jp: "じゃがいも", kanji: "", zh: "馬鈴薯", romaji: "jagaimo" }, { jp: "ジャム", kanji: "", zh: "果醬", romaji: "jamu" }] },
+      { id: "ju", row: "youon3", category: "youon", hira: "じゅ", kata: "ジュ", romaji: "ju", baseRule: "じ + ゅ → じゅ（1 拍）", zhHint: "濁音 じ 與小寫 ゅ 合念 1 拍 ju。", words: [{ jp: "じゅうしょ", kanji: "住所", zh: "住址", romaji: "juusho" }, { jp: "ジュース", kanji: "", zh: "果汁", romaji: "juusu" }] },
+      { id: "jo", row: "youon3", category: "youon", hira: "じょ", kata: "ジョ", romaji: "jo", baseRule: "じ + ょ → じょ（1 拍）", zhHint: "濁音 じ 與小寫 ょ 合念 1 拍 jo。", words: [{ jp: "じょうず", kanji: "上手", zh: "擅長／厲害", romaji: "jouzu" }, { jp: "ジョギング", kanji: "", zh: "慢跑", romaji: "jogingu" }] }
+    ]},
+    { row: "び", rowId: "youon3", items: [
+      { id: "bya", row: "youon3", category: "youon", hira: "びゃ", kata: "ビャ", romaji: "bya", baseRule: "び + ゃ → びゃ（1 拍）", zhHint: "濁音 び 與小寫 ゃ 合念 1 拍 bya。", words: [{ jp: "さんびゃく", kanji: "三百", zh: "三百", romaji: "sanbyaku" }] },
+      { id: "byu", row: "youon3", category: "youon", hira: "びゅ", kata: "ビュ", romaji: "byu", baseRule: "び + ゅ → びゅ（1 拍）", zhHint: "濁音 び 與小寫 ゅ 合念 1 拍 byu，外來語常見。", words: [{ jp: "デビュー", kanji: "", zh: "出道／首次亮相", romaji: "debyuu" }, { jp: "ビュッフェ", kanji: "", zh: "自助餐", romaji: "byuffe" }] },
+      { id: "byo", row: "youon3", category: "youon", hira: "びょ", kata: "ビョ", romaji: "byo", baseRule: "び + ょ → びょ（1 拍）", zhHint: "濁音 び 與小寫 ょ 合念 1 拍 byo。", words: [{ jp: "びょういん", kanji: "病院", zh: "醫院", romaji: "byouin" }, { jp: "びょうき", kanji: "病気", zh: "生病", romaji: "byouki" }] }
+    ]},
+    { row: "ぴ", rowId: "youon3", items: [
+      { id: "pya", row: "youon3", category: "youon", hira: "ぴゃ", kata: "ピャ", romaji: "pya", baseRule: "ぴ + ゃ → ぴゃ（1 拍）", zhHint: "半濁音 ぴ 與小寫 ゃ 合念 1 拍 pya。", words: [{ jp: "はっぴゃく", kanji: "八百", zh: "八百", romaji: "happyaku" }] },
+      { id: "pyu", row: "youon3", category: "youon", hira: "ぴゅ", kata: "ピュ", romaji: "pyu", baseRule: "ぴ + ゅ → ぴゅ（1 拍）", zhHint: "半濁音 ぴ 與小寫 ゅ 合念 1 拍 pyu。", words: [{ jp: "ピューマ", kanji: "", zh: "美洲獅", romaji: "pyuuma" }, { jp: "コンピュータ", kanji: "", zh: "電腦", romaji: "konpyuuta" }] },
+      { id: "pyo", row: "youon3", category: "youon", hira: "ぴょ", kata: "ピョ", romaji: "pyo", baseRule: "ぴ + ょ → ぴょ（1 拍）", zhHint: "半濁音 ぴ 與小寫 ょ 合念 1 拍 pyo。", words: [{ jp: "はっぴょう", kanji: "発表", zh: "發表／報告", romaji: "happyou" }, { jp: "ぴょんぴょん", kanji: "", zh: "蹦蹦跳跳", romaji: "pyonpyon" }] }
+    ]}
   ];
 
   // Confusable "Twin" Groups (雙胞胎找碴)
@@ -714,6 +785,64 @@
       { jp: "みかん", kanji: "蜜柑", zh: "橘子", chars: ["み", "か", "ん"] },
       { jp: "にほん", kanji: "日本", zh: "日本", chars: ["に", "ほ", "ん"] },
       { jp: "かわ", kanji: "川", zh: "河流", chars: ["か", "わ"] }
+    ],
+    // Dakuon & Handakuon (平假名濁音・半濁音 5 行)
+    ga: [
+      { jp: "がっこう", kanji: "学校", zh: "學校", chars: ["が", "っ", "こ", "う"] },
+      { jp: "ぎんこう", kanji: "銀行", zh: "銀行", chars: ["ぎ", "ん", "こ", "う"] },
+      { jp: "げんき", kanji: "元気", zh: "有精神／健康", chars: ["げ", "ん", "き"] },
+      { jp: "ごはん", kanji: "ご飯", zh: "白飯／餐點", chars: ["ご", "は", "ん"] },
+      { jp: "めがね", kanji: "眼鏡", zh: "眼鏡", chars: ["め", "が", "ね"] }
+    ],
+    za: [
+      { jp: "ざっし", kanji: "雑誌", zh: "雜誌", chars: ["ざ", "っ", "し"] },
+      { jp: "じかん", kanji: "時間", zh: "時間", chars: ["じ", "か", "ん"] },
+      { jp: "ちず", kanji: "地図", zh: "地圖", chars: ["ち", "ず"] },
+      { jp: "かぜ", kanji: "風", zh: "風／感冒", chars: ["か", "ぜ"] },
+      { jp: "かぞく", kanji: "家族", zh: "家人", chars: ["か", "ぞ", "く"] }
+    ],
+    da: [
+      { jp: "だいがく", kanji: "大学", zh: "大學", chars: ["だ", "い", "が", "く"] },
+      { jp: "はなぢ", kanji: "鼻血", zh: "流鼻血", note: "連濁詞少數用「ぢ」的例子", chars: ["は", "な", "ぢ"] },
+      { jp: "つづく", kanji: "続く", zh: "持續／接續", note: "連濁詞用「づ」的經典例子", chars: ["つ", "づ", "く"] },
+      { jp: "でんわ", kanji: "電話", zh: "電話", chars: ["で", "ん", "わ"] },
+      { jp: "まど", kanji: "窓", zh: "窗戶", chars: ["ま", "ど"] }
+    ],
+    ba: [
+      { jp: "かばん", kanji: "鞄", zh: "包包／書包", chars: ["か", "ば", "ん"] },
+      { jp: "えび", kanji: "海老", zh: "蝦子", chars: ["え", "び"] },
+      { jp: "ぶた", kanji: "豚", zh: "豬", chars: ["ぶ", "た"] },
+      { jp: "べんとう", kanji: "弁当", zh: "便當", chars: ["べ", "ん", "と", "う"] },
+      { jp: "ぼうし", kanji: "帽子", zh: "帽子", chars: ["ぼ", "う", "し"] }
+    ],
+    pa: [
+      { jp: "ぱちぱち", kanji: "", zh: "拍手聲／劈啪聲", note: "日文可愛擬聲詞", chars: ["ぱ", "ち", "ぱ", "ち"] },
+      { jp: "ぴかぴか", kanji: "", zh: "閃閃發亮", note: "形容全新或發光", chars: ["ぴ", "か", "ぴ", "か"] },
+      { jp: "てんぷら", kanji: "天ぷら", zh: "天婦羅", chars: ["て", "ん", "ぷ", "ら"] },
+      { jp: "ぺこぺこ", kanji: "", zh: "肚子餓扁扁", note: "口語「おなかぺこぺこ」", chars: ["ぺ", "こ", "ぺ", "こ"] },
+      { jp: "さんぽ", kanji: "散歩", zh: "散步", chars: ["さ", "ん", "ぽ"] }
+    ],
+    // Youon (平假名拗音 3 關)
+    youon1: [
+      { jp: "きょう", kanji: "今日", zh: "今天", chars: ["き", "ょ", "う"] },
+      { jp: "きゃく", kanji: "客", zh: "客人", chars: ["き", "ゃ", "く"] },
+      { jp: "しゃしん", kanji: "写真", zh: "照片", chars: ["し", "ゃ", "し", "ん"] },
+      { jp: "しゅくだい", kanji: "宿題", zh: "作業", chars: ["し", "ゅ", "く", "だ", "い"] },
+      { jp: "おちゃ", kanji: "お茶", zh: "茶", chars: ["お", "ち", "ゃ"] }
+    ],
+    youon2: [
+      { jp: "ぎゅうにゅう", kanji: "牛乳", zh: "鮮奶", chars: ["ぎ", "ゅ", "う", "に", "ゅ", "う"] },
+      { jp: "ひゃく", kanji: "百", zh: "一百", chars: ["ひ", "ゃ", "く"] },
+      { jp: "みょうじ", kanji: "名字", zh: "姓氏", chars: ["み", "ょ", "う", "じ"] },
+      { jp: "りょこう", kanji: "旅行", zh: "旅行", chars: ["り", "ょ", "こ", "う"] },
+      { jp: "りょうり", kanji: "料理", zh: "料理／做菜", chars: ["り", "ょ", "う", "り"] }
+    ],
+    youon3: [
+      { jp: "ぎゅうにく", kanji: "牛肉", zh: "牛肉", chars: ["ぎ", "ゅ", "う", "に", "く"] },
+      { jp: "ぎょうざ", kanji: "餃子", zh: "煎餃／水餃", chars: ["ぎ", "ょ", "う", "ざ"] },
+      { jp: "じゅうしょ", kanji: "住所", zh: "住址", chars: ["じ", "ゅ", "う", "し", "ょ"] },
+      { jp: "びょういん", kanji: "病院", zh: "醫院", chars: ["び", "ょ", "う", "い", "ん"] },
+      { jp: "はっぴょう", kanji: "発表", zh: "發表／報告", chars: ["は", "っ", "ぴ", "ょ", "う"] }
     ]
   };
 
@@ -788,6 +917,64 @@
       { jp: "パン", origin: "pão (葡)", zh: "麵包", note: "源自葡萄牙語，「ン」結尾經典字", chars: ["パ", "ン"] },
       { jp: "コンビニ", origin: "convenience store", zh: "便利商店", note: "日本旅遊最常去的縮寫外來語", chars: ["コ", "ン", "ビ", "ニ"] },
       { jp: "サロン", origin: "salon", zh: "沙龍／美髮院", note: "美容院、美甲店常用詞", chars: ["サ", "ロ", "ン"] }
+    ],
+    // Dakuon & Handakuon (片假名濁音・半濁音 5 行)
+    ga: [
+      { jp: "ガス", origin: "gas", zh: "瓦斯／氣體", note: "廚房瓦斯爐、氣泡水都看得到", chars: ["ガ", "ス"] },
+      { jp: "ギター", origin: "guitar", zh: "吉他", note: "樂器外來語經典字", chars: ["ギ", "タ", "ー"] },
+      { jp: "グラス", origin: "glass", zh: "玻璃杯", note: "餐廳點飲料常見「グラス」", chars: ["グ", "ラ", "ス"] },
+      { jp: "ゲーム", origin: "game", zh: "遊戲", note: "電玩、桌遊都叫ゲーム", chars: ["ゲ", "ー", "ム"] },
+      { jp: "ゴルフ", origin: "golf", zh: "高爾夫球", note: "日本熱門休閒運動", chars: ["ゴ", "ル", "フ"] }
+    ],
+    za: [
+      { jp: "デザート", origin: "dessert", zh: "甜點", note: "餐廳菜單「デザート」區", chars: ["デ", "ザ", "ー", "ト"] },
+      { jp: "ジーンズ", origin: "jeans", zh: "牛仔褲", note: "服飾店必認字，含長音「ー」", chars: ["ジ", "ー", "ン", "ズ"] },
+      { jp: "ズボン", origin: "jupon (法)", zh: "長褲", note: "源自法語，日常超常用的褲子說法", chars: ["ズ", "ボ", "ン"] },
+      { jp: "ゼロ", origin: "zero", zh: "零", note: "無糖飲料常標「カロリーゼロ」", chars: ["ゼ", "ロ"] },
+      { jp: "リゾート", origin: "resort", zh: "度假村", note: "沖繩、輕井澤飯店常見詞", chars: ["リ", "ゾ", "ー", "ト"] }
+    ],
+    da: [
+      { jp: "ダンス", origin: "dance", zh: "跳舞", note: "舞蹈、熱舞社常見詞", chars: ["ダ", "ン", "ス"] },
+      { jp: "デパート", origin: "department store", zh: "百貨公司", note: "日本商店街與車站旁常見", chars: ["デ", "パ", "ー", "ト"] },
+      { jp: "ドア", origin: "door", zh: "門", note: "電車廣播「ドアが閉まります」", chars: ["ド", "ア"] },
+      { jp: "ドラマ", origin: "drama", zh: "日劇／連續劇", note: "看電視劇必備詞", chars: ["ド", "ラ", "マ"] },
+      { jp: "デザイン", origin: "design", zh: "設計", note: "平面設計、商品設計都用這個字", chars: ["デ", "ザ", "イ", "ン"] }
+    ],
+    ba: [
+      { jp: "バス", origin: "bus", zh: "公車／巴士", note: "旅遊搭車必認「バス停」", chars: ["バ", "ス"] },
+      { jp: "ビール", origin: "bier (荷)", zh: "啤酒", note: "居酒屋第一杯常說「生ビール」", chars: ["ビ", "ー", "ル"] },
+      { jp: "ブーツ", origin: "boots", zh: "靴子", note: "鞋店秋冬常見字", chars: ["ブ", "ー", "ツ"] },
+      { jp: "ベッド", origin: "bed", zh: "床", note: "訂房「ツインベッド」雙床房", chars: ["ベ", "ッ", "ド"] },
+      { jp: "ボタン", origin: "botão (葡)", zh: "按鈕／鈕扣", note: "電梯、販賣機按鈕都叫ボタン", chars: ["ボ", "タ", "ン"] }
+    ],
+    pa: [
+      { jp: "パン", origin: "pão (葡)", zh: "麵包", note: "麵包店叫「パン屋」", chars: ["パ", "ン"] },
+      { jp: "ピザ", origin: "pizza", zh: "披薩", note: "外送與義式餐廳常見", chars: ["ピ", "ザ"] },
+      { jp: "プール", origin: "pool", zh: "游泳池", note: "飯店泳池設施標示", chars: ["プ", "ー", "ル"] },
+      { jp: "ペン", origin: "pen", zh: "筆", note: "原子筆「ボールペン」", chars: ["ペ", "ン"] },
+      { jp: "ポケット", origin: "pocket", zh: "口袋", note: "含促音「ッ」，念 poketto", chars: ["ポ", "ケ", "ッ", "ト"] }
+    ],
+    // Youon (片假名拗音 3 關)
+    youon1: [
+      { jp: "キャンプ", origin: "camp", zh: "露營", note: "日本超夯戶外活動，含「キャ」", chars: ["キ", "ャ", "ン", "プ"] },
+      { jp: "シャツ", origin: "shirt", zh: "襯衫", note: "「シャ」合念 1 拍 sha", chars: ["シ", "ャ", "ツ"] },
+      { jp: "ショップ", origin: "shop", zh: "商店", note: "咖啡店、伴手禮店常見", chars: ["シ", "ョ", "ッ", "プ"] },
+      { jp: "チャンス", origin: "chance", zh: "機會", note: "運動轉播與日常激勵高頻詞", chars: ["チ", "ャ", "ン", "ス"] },
+      { jp: "チョコ", origin: "chocolate", zh: "巧克力", note: "「チョコレート」的親切簡稱", chars: ["チ", "ョ", "コ"] }
+    ],
+    youon2: [
+      { jp: "ニュース", origin: "news", zh: "新聞", note: "「ニュ」＋長音「ー」", chars: ["ニ", "ュ", "ー", "ス"] },
+      { jp: "メニュー", origin: "menu", zh: "菜單", note: "餐廳點餐必認，「ニュ」在字尾", chars: ["メ", "ニ", "ュ", "ー"] },
+      { jp: "ミュージック", origin: "music", zh: "音樂", note: "「ミュ」外來語代表詞", chars: ["ミ", "ュ", "ー", "ジ", "ッ", "ク"] },
+      { jp: "リュック", origin: "Rucksack (德)", zh: "後背包", note: "「リュ」＋促音「ッ」", chars: ["リ", "ュ", "ッ", "ク"] },
+      { jp: "ヒューズ", origin: "fuse", zh: "保險絲", note: "「ヒュ」外來語代表詞", chars: ["ヒ", "ュ", "ー", "ズ"] }
+    ],
+    youon3: [
+      { jp: "ギャグ", origin: "gag", zh: "笑話／梗", note: "綜藝節目常見，「ギャ」開頭", chars: ["ギ", "ャ", "グ"] },
+      { jp: "ジャム", origin: "jam", zh: "果醬", note: "草莓果醬「イチゴジャム」", chars: ["ジ", "ャ", "ム"] },
+      { jp: "ジュース", origin: "juice", zh: "果汁", note: "飲料販賣機超高頻字", chars: ["ジ", "ュ", "ー", "ス"] },
+      { jp: "デビュー", origin: "début (法)", zh: "出道／首次亮相", note: "「ビュ」＋長音「ー」", chars: ["デ", "ビ", "ュ", "ー"] },
+      { jp: "コンピュータ", origin: "computer", zh: "電腦", note: "「ピュ」外來語代表詞", chars: ["コ", "ン", "ピ", "ュ", "ー", "タ"] }
     ]
   };
 
@@ -823,23 +1010,43 @@
     { jp: "ナイフ", kanji: "", zh: "餐刀", script: "kata", chars: ["ナ", "イ", "フ"] }
   ];
 
-  // Build quick lookup map
+  // Flatten Dakuon & Youon lists and build quick lookup map (all 104 kana)
+  var DAKUON_FLAT = [];
+  for (var di = 0; di < DAKUON.length; di++) {
+    for (var dj = 0; dj < DAKUON[di].items.length; dj++) {
+      DAKUON_FLAT.push(DAKUON[di].items[dj]);
+    }
+  }
+  var YOUON_FLAT = [];
+  for (var yi = 0; yi < YOUON.length; yi++) {
+    for (var yj = 0; yj < YOUON[yi].items.length; yj++) {
+      YOUON_FLAT.push(YOUON[yi].items[yj]);
+    }
+  }
+  var ALL_KANA = SEION.concat(DAKUON_FLAT, YOUON_FLAT);
+  var ALL_ROWS = ROWS.concat(EXTRA_ROWS);
+
   var BY_ID = {};
-  for (var i = 0; i < SEION.length; i++) {
-    BY_ID[SEION[i].id] = SEION[i];
+  for (var i = 0; i < ALL_KANA.length; i++) {
+    BY_ID[ALL_KANA[i].id] = ALL_KANA[i];
   }
 
   function getRowItems(rowId) {
-    return SEION.filter(function (item) {
+    return ALL_KANA.filter(function (item) {
       return item.row === rowId;
     });
   }
 
   global.KANA_DATA = {
     ROWS: ROWS,
+    EXTRA_ROWS: EXTRA_ROWS,
+    ALL_ROWS: ALL_ROWS,
     SEION: SEION,
     DAKUON: DAKUON,
+    DAKUON_FLAT: DAKUON_FLAT,
     YOUON: YOUON,
+    YOUON_FLAT: YOUON_FLAT,
+    ALL_KANA: ALL_KANA,
     TWIN_GROUPS: TWIN_GROUPS,
     ROW_WORDS: ROW_WORDS,
     KATA_ROW_WORDS: KATA_ROW_WORDS,
