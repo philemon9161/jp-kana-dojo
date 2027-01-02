@@ -22,6 +22,8 @@
     activeGame: null,
     blitzTimerId: null,
     autoTimerId: null,
+    recite: null,
+    reciteLoop: false,
     backupImportMode: "merge", // merge | replace
     backupPasteOpen: false,
     backupNotice: null
@@ -115,7 +117,115 @@
     queue.splice(insertPos, 0, retryTask);
   }
 
+  function stopRecite(silent) {
+    if (state.recite) {
+      if (state.recite.timerId) {
+        clearTimeout(state.recite.timerId);
+        state.recite.timerId = null;
+      }
+      state.recite = null;
+      if (!silent) AUDIO.stop();
+    }
+    if (rootEl) {
+      var prev = rootEl.querySelectorAll(".kana-cell.is-reciting");
+      for (var i = 0; i < prev.length; i++) prev[i].classList.remove("is-reciting");
+      var btn = document.getElementById("chart-recite-btn");
+      if (btn) {
+        btn.classList.remove("btn-vermilion");
+        btn.classList.add("btn-primary");
+        btn.textContent = "▶ 從頭朗讀";
+      }
+    }
+  }
+
+  function getChartReciteItems() {
+    if (state.chartCategory === "dakuon") return DATA.DAKUON_FLAT;
+    if (state.chartCategory === "youon") return DATA.YOUON_FLAT;
+    return DATA.SEION;
+  }
+
+  function reciteStep() {
+    var r = state.recite;
+    if (!r || !r.active) return;
+    var item = r.items[r.idx];
+    if (!item) {
+      stopRecite();
+      return;
+    }
+
+    // Highlight current cell & smooth-scroll into view
+    if (rootEl) {
+      var prev = rootEl.querySelectorAll(".kana-cell.is-reciting");
+      for (var i = 0; i < prev.length; i++) prev[i].classList.remove("is-reciting");
+      var cell = rootEl.querySelector('.kana-cell[data-kana-id="' + item.id + '"]');
+      if (cell) {
+        cell.classList.add("is-reciting");
+        try {
+          cell.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        } catch (_e) {}
+      }
+      var btn = document.getElementById("chart-recite-btn");
+      if (btn) {
+        var glyph = state.chartScript === "kata" ? item.kata : item.hira;
+        btn.classList.remove("btn-primary");
+        btn.classList.add("btn-vermilion");
+        btn.textContent = "⏹ 停止（" + glyph + " " + (r.idx + 1) + "/" + r.items.length + "）";
+      }
+    }
+
+    // Preload next 5 items for smooth playback
+    if (typeof AUDIO.preload === "function") {
+      var upcoming = [];
+      for (var p = 1; p <= 5; p++) {
+        var nextIt = r.items[(r.idx + p) % r.items.length];
+        if (nextIt) upcoming.push(nextIt.hira);
+      }
+      AUDIO.preload(upcoming);
+    }
+
+    AUDIO.speak(item.hira, {
+      onEnded: function () {
+        if (state.recite !== r || !r.active) return;
+        var nextIdx = r.idx + 1;
+        var rate = (typeof AUDIO.getRate === "function" && AUDIO.getRate()) ? AUDIO.getRate() : 1.0;
+
+        if (nextIdx >= r.items.length) {
+          if (state.reciteLoop) {
+            r.idx = 0;
+            r.timerId = setTimeout(reciteStep, Math.round(750 / rate));
+          } else {
+            stopRecite(true);
+          }
+          return;
+        }
+
+        var nextItem = r.items[nextIdx];
+        var isNewLine = state.chartCategory === "youon"
+          ? (item.hira.charAt(0) !== nextItem.hira.charAt(0))
+          : (item.row !== nextItem.row);
+        var basePause = isNewLine ? 540 : 280;
+        r.idx = nextIdx;
+        r.timerId = setTimeout(reciteStep, Math.round(basePause / rate));
+      }
+    });
+  }
+
+  function startRecite() {
+    stopRecite();
+    var items = getChartReciteItems();
+    if (!items || items.length === 0) return;
+    state.recite = {
+      active: true,
+      category: state.chartCategory,
+      items: items,
+      idx: 0,
+      timerId: null
+    };
+    reciteStep();
+  }
+
   function setTab(tab) {
+    stopRecite(true);
     clearBlitzTimer();
     clearAutoTimer();
     AUDIO.stop();
@@ -188,14 +298,26 @@
     html += '    </div>';
     html += '  </div>';
 
-    if (state.chartCategory === "seion") {
-      html += '<div class="legend-row">';
-      html += '  <span class="legend-item"><span class="legend-dot lv0"></span>未探索</span>';
-      html += '  <span class="legend-item"><span class="legend-dot lv1"></span>練習中</span>';
-      html += '  <span class="legend-item"><span class="legend-dot lv2"></span>熟悉</span>';
-      html += '  <span class="legend-item"><span class="legend-dot lv3"></span>精通</span>';
-      html += '</div>';
+    var isReciting = !!(state.recite && state.recite.active);
+    var reciteBtnCls = isReciting ? "btn btn-vermilion btn-sm" : "btn btn-primary btn-sm";
+    var reciteBtnText = isReciting ? "⏹ 停止朗讀" : "▶ 從頭朗讀";
+    var loopBtnCls = "btn btn-sm btn-loop" + (state.reciteLoop ? " is-on" : "");
+    var loopBtnText = state.reciteLoop ? "🔁 循環 ON" : "🔁 循環 OFF";
 
+    html += '<div class="chart-toolbar">';
+    html += '  <div class="legend-row" style="margin-bottom:0;">';
+    html += '    <span class="legend-item"><span class="legend-dot lv0"></span>未探索</span>';
+    html += '    <span class="legend-item"><span class="legend-dot lv1"></span>練習中</span>';
+    html += '    <span class="legend-item"><span class="legend-dot lv2"></span>熟悉</span>';
+    html += '    <span class="legend-item"><span class="legend-dot lv3"></span>精通</span>';
+    html += '  </div>';
+    html += '  <div class="recite-controls">';
+    html += '    <button type="button" id="chart-recite-btn" class="' + reciteBtnCls + '" data-action="toggle-recite">' + reciteBtnText + '</button>';
+    html += '    <button type="button" id="chart-recite-loop-btn" class="' + loopBtnCls + '" data-action="toggle-recite-loop" aria-pressed="' + (state.reciteLoop ? "true" : "false") + '">' + loopBtnText + '</button>';
+    html += '  </div>';
+    html += '</div>';
+
+    if (state.chartCategory === "seion") {
       html += '<div class="kana-table-wrap">';
       html += '  <div class="kana-col-headers"><div></div><div>a 段</div><div>i 段</div><div>u 段</div><div>e 段</div><div>o 段</div></div>';
 
@@ -232,12 +354,6 @@
       html += '</div>';
     } else if (state.chartCategory === "dakuon") {
       html += '<p class="section-sub" style="margin-bottom:10px;">濁音是在清音右上角加上「゛（濁點）」，半濁音則是加上「゜（半濁點）」。點擊任一字立即發音，並打開轉換規則與實戰單字卡。</p>';
-      html += '<div class="legend-row">';
-      html += '  <span class="legend-item"><span class="legend-dot lv0"></span>未探索</span>';
-      html += '  <span class="legend-item"><span class="legend-dot lv1"></span>練習中</span>';
-      html += '  <span class="legend-item"><span class="legend-dot lv2"></span>熟悉</span>';
-      html += '  <span class="legend-item"><span class="legend-dot lv3"></span>精通</span>';
-      html += '</div>';
       for (var d = 0; d < DATA.DAKUON.length; d++) {
         var dRow = DATA.DAKUON[d];
         var dCleared = !!(dRow.rowId && (summary.clearedRows[dRow.rowId] || summary.clearedKataRows[dRow.rowId]));
@@ -259,12 +375,6 @@
       }
     } else {
       html += '<p class="section-sub" style="margin-bottom:10px;">拗音是「い段假名」加上小寫的「ゃ、ゅ、ょ」，兩字合念成 1 拍。點擊任一字立即發音，並打開拆解規則與實戰單字卡。</p>';
-      html += '<div class="legend-row">';
-      html += '  <span class="legend-item"><span class="legend-dot lv0"></span>未探索</span>';
-      html += '  <span class="legend-item"><span class="legend-dot lv1"></span>練習中</span>';
-      html += '  <span class="legend-item"><span class="legend-dot lv2"></span>熟悉</span>';
-      html += '  <span class="legend-item"><span class="legend-dot lv3"></span>精通</span>';
-      html += '</div>';
       for (var y = 0; y < DATA.YOUON.length; y++) {
         var yRow = DATA.YOUON[y];
         var yCleared = !!(yRow.rowId && (summary.clearedRows[yRow.rowId] || summary.clearedKataRows[yRow.rowId]));
@@ -302,6 +412,7 @@
   }
 
   function openKanaModal(kanaId, modalOpts) {
+    stopRecite(true);
     var item = DATA.BY_ID[kanaId];
     if (!item || !modalBackdrop || !modalContent) return;
 
@@ -1846,13 +1957,35 @@
     }
 
     // Chart controls
+    if (target.getAttribute("data-action") === "toggle-recite") {
+      if (state.recite && state.recite.active) {
+        stopRecite();
+        AUDIO.sfxClick();
+      } else {
+        startRecite();
+      }
+      return;
+    }
+    if (target.getAttribute("data-action") === "toggle-recite-loop") {
+      state.reciteLoop = !state.reciteLoop;
+      AUDIO.sfxClick();
+      var loopBtn = document.getElementById("chart-recite-loop-btn");
+      if (loopBtn) {
+        loopBtn.classList.toggle("is-on", state.reciteLoop);
+        loopBtn.setAttribute("aria-pressed", state.reciteLoop ? "true" : "false");
+        loopBtn.textContent = state.reciteLoop ? "🔁 循環 ON" : "🔁 循環 OFF";
+      }
+      return;
+    }
     if (target.hasAttribute("data-cat")) {
+      stopRecite();
       state.chartCategory = target.getAttribute("data-cat");
       AUDIO.sfxClick();
       renderChart();
       return;
     }
     if (target.hasAttribute("data-script")) {
+      stopRecite();
       state.chartScript = target.getAttribute("data-script");
       AUDIO.sfxClick();
       renderChart();
@@ -1863,6 +1996,7 @@
       return;
     }
     if (target.getAttribute("data-action") === "quick-dojo") {
+      stopRecite();
       startDojoRow(target.getAttribute("data-row"), target.getAttribute("data-dojo-row-script"));
       return;
     }

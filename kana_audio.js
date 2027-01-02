@@ -20,6 +20,8 @@
   var activeAudio = null;
   var audioCache = {};
   var audioCtx = null;
+  var playToken = 0;
+  var endFallbackTimer = null;
 
   function getManifest() {
     return global.KANA_AUDIO_MANIFEST || null;
@@ -83,9 +85,20 @@
     }
   }
 
+  function clearEndFallback() {
+    if (endFallbackTimer) {
+      clearTimeout(endFallbackTimer);
+      endFallbackTimer = null;
+    }
+  }
+
   function stopPlayback() {
+    playToken += 1;
+    clearEndFallback();
     if (activeAudio) {
       try {
+        activeAudio.onended = null;
+        activeAudio.onerror = null;
         activeAudio.muted = true;
         activeAudio.pause();
         activeAudio.currentTime = 0;
@@ -99,16 +112,25 @@
     } catch (_e) {}
   }
 
-  function speakWebFallback(text, rate) {
+  function speakWebFallback(text, rate, onDone) {
     try {
-      if (!global.speechSynthesis || typeof global.SpeechSynthesisUtterance !== "function") return;
+      if (!global.speechSynthesis || typeof global.SpeechSynthesisUtterance !== "function") {
+        if (onDone) onDone();
+        return;
+      }
       global.speechSynthesis.cancel();
       var utter = new global.SpeechSynthesisUtterance(String(text));
       utter.lang = "ja-JP";
       utter.rate = rate || currentRate;
       if (selectedWebVoice) utter.voice = selectedWebVoice;
+      if (onDone) {
+        utter.onend = onDone;
+        utter.onerror = onDone;
+      }
       global.speechSynthesis.speak(utter);
-    } catch (_e) {}
+    } catch (_e) {
+      if (onDone) onDone();
+    }
   }
 
   function resolveMp3Url(text) {
@@ -139,7 +161,21 @@
     if (!text) return;
     var str = String(text);
     var rate = (opts && opts.rate) ? opts.rate : currentRate;
+    var onEnded = (opts && typeof opts.onEnded === "function") ? opts.onEnded : null;
     stopPlayback();
+
+    var myToken = ++playToken;
+    var finished = false;
+    function finishOnce() {
+      if (finished || myToken !== playToken) return;
+      finished = true;
+      clearEndFallback();
+      if (onEnded) onEnded();
+    }
+
+    if (onEnded) {
+      endFallbackTimer = setTimeout(finishOnce, 4000);
+    }
 
     var url = resolveMp3Url(str);
     if (url && typeof global.Audio === "function") {
@@ -155,12 +191,15 @@
         el.playbackRate = rate;
         if ("preservesPitch" in el) el.preservesPitch = true;
         if ("webkitPreservesPitch" in el) el.webkitPreservesPitch = true;
+        el.onended = onEnded ? finishOnce : null;
+        el.onerror = onEnded ? finishOnce : null;
         activeAudio = el;
 
         var playPromise = el.play();
         if (playPromise && typeof playPromise.catch === "function") {
           playPromise.catch(function () {
-            speakWebFallback(str, rate);
+            if (myToken !== playToken) return;
+            speakWebFallback(str, rate, onEnded ? finishOnce : null);
           });
         }
         return;
@@ -169,7 +208,7 @@
       }
     }
 
-    speakWebFallback(str, rate);
+    speakWebFallback(str, rate, onEnded ? finishOnce : null);
   }
 
   function getRate() {

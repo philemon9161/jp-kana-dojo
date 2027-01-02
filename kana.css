@@ -540,6 +540,37 @@ button {
 .kana-cell.lv2 { background: var(--yamabuki-tint); border-color: #DEC17D; }
 .kana-cell.lv3 { background: var(--matcha-tint); border-color: #9CC2A5; }
 
+.kana-cell.is-reciting {
+  border: 2px solid var(--vermilion);
+  background: var(--vermilion-tint);
+  box-shadow: 0 0 0 3px rgba(196, 69, 54, 0.22);
+  transform: scale(1.06);
+  z-index: 2;
+}
+
+.chart-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.recite-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.btn-loop.is-on {
+  background: var(--indigo-tint);
+  border-color: var(--indigo);
+  color: var(--indigo);
+  font-weight: 700;
+}
+
 .kana-cell-empty {
   border-radius: var(--radius-sm);
   background: repeating-linear-gradient(
