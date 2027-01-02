@@ -161,7 +161,7 @@
       if (cell) {
         cell.classList.add("is-reciting");
         try {
-          cell.scrollIntoView({ behavior: "smooth", block: "nearest" });
+          cell.scrollIntoView({ behavior: "smooth", block: "center" });
         } catch (_e) {}
       }
       var btn = document.getElementById("chart-recite-btn");

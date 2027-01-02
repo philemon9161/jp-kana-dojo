@@ -541,11 +541,15 @@ button {
 .kana-cell.lv3 { background: var(--matcha-tint); border-color: #9CC2A5; }
 
 .kana-cell.is-reciting {
-  border: 2px solid var(--vermilion);
-  background: var(--vermilion-tint);
-  box-shadow: 0 0 0 3px rgba(196, 69, 54, 0.22);
-  transform: scale(1.06);
-  z-index: 2;
+  border: 2.5px solid var(--vermilion);
+  background: #FCE5E1;
+  box-shadow: 0 0 0 4px rgba(196, 69, 54, 0.28), 0 6px 16px rgba(196, 69, 54, 0.18);
+  transform: scale(1.08);
+  z-index: 3;
+}
+
+.kana-cell.is-reciting .kana-glyph-main {
+  color: var(--vermilion);
 }
 
 .chart-toolbar {
